@@ -15,6 +15,7 @@ OVERLAY_POSITIONS: dict[str, tuple[str, str]] = {
     "center": ("(W-w)/2", "(H-h)/2"),
     "top_center": ("(W-w)/2", "120"),
     "bottom_center": ("(W-w)/2", "H-h-220"),
+    "above_subtitle": ("(W-w)/2", "H-h-560"),
     "top_right": ("W-w-40", "80"),
     "bottom_right": ("W-w-40", "H-h-160"),
 }

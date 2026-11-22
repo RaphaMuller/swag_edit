@@ -10,6 +10,7 @@ from scipy.io import wavfile
 from src.audio_intel.analyzer import AnalysisConfig, AudioEvent, analyze_audio
 from src.audio_intel.transcriber import (
     TranscriptSegment,
+    WordTiming,
     align_transcriptions,
     build_dialogue_blocks,
 )
@@ -106,7 +107,12 @@ def test_aligns_transcript_and_upgrades_laughter(tmp_path: Path) -> None:
 
 def test_build_dialogue_blocks_separates_banter_from_peaks() -> None:
     segments = [
-        TranscriptSegment(start=10.0, end=14.0, text="ei mano lembra daquela vez"),
+        TranscriptSegment(
+            start=10.0,
+            end=14.0,
+            text="ei mano lembra daquela vez",
+            words=(WordTiming(10.0, 10.4, "ei"), WordTiming(10.5, 11.0, "mano")),
+        ),
         TranscriptSegment(start=15.0, end=19.0, text="que a gente perdeu o dragao"),
         TranscriptSegment(start=50.0, end=54.0, text="vai entra agora mata o Ryze"),
     ]
@@ -124,6 +130,7 @@ def test_build_dialogue_blocks_separates_banter_from_peaks() -> None:
 
     assert len(blocks) == 2
     assert blocks[0].has_peak_event is False
+    assert len(blocks[0].to_dict()["words"]) == 2
     assert "dragao" in blocks[0].text
     assert blocks[1].has_peak_event is True
     assert "Ryze" in blocks[1].text

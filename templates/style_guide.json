@@ -31,6 +31,30 @@
     "zoom_at_climax_only": true,
     "return_to_pov_after_climax": true
   },
+  "subtitle_styles": {
+    "Normal": {
+      "color": "&H00FFFFFF",
+      "active_word_color": "&H0000FFFF",
+      "animation": "pop_85_to_100_80ms",
+      "sticker_category": null
+    },
+    "ErroSusto": {
+      "color": "&H003B3BFF",
+      "scale_boost": 1.15,
+      "animation": "pop_overshoot_108_to_100",
+      "sticker_category": "susto_erro"
+    },
+    "Felicidade": {
+      "color": "&H0055FF55",
+      "animation": "pop_85_to_100_80ms",
+      "sticker_category": "felicidade"
+    },
+    "Tristeza": {
+      "color": "&H00FFAA66",
+      "animation": "fade_120ms",
+      "sticker_category": "tristeza"
+    }
+  },
   "archetypes": {
     "resenha": {
       "description": "Papo entre amigos no Discord, piadas internas e histórias descontraídas.",

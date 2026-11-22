@@ -64,6 +64,7 @@ class DialogueBlock:
     timestamp_end: float
     text: str
     has_peak_event: bool = False
+    words: tuple[WordTiming, ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -73,6 +74,14 @@ class DialogueBlock:
             "duration": round(self.timestamp_end - self.timestamp_start, 2),
             "has_peak_event": self.has_peak_event,
             "text": self.text,
+            "words": [
+                {
+                    "start": round(w.start, 3),
+                    "end": round(w.end, 3),
+                    "word": w.word,
+                }
+                for w in self.words
+            ],
         }
 
 
@@ -188,6 +197,7 @@ def build_dialogue_blocks(
     curr_start = segments[0].start
     curr_end = segments[0].end
     curr_texts = [segments[0].text]
+    curr_words: list[WordTiming] = list(segments[0].words)
 
     def _flush() -> None:
         has_peak = any(
@@ -201,6 +211,7 @@ def build_dialogue_blocks(
                 timestamp_end=curr_end,
                 text=" ".join(curr_texts).strip(),
                 has_peak_event=has_peak,
+                words=tuple(curr_words),
             )
         )
 
@@ -210,11 +221,13 @@ def build_dialogue_blocks(
         if gap <= pause_gap_sec and projected_duration <= max_block_sec:
             curr_end = max(curr_end, seg.end)
             curr_texts.append(seg.text)
+            curr_words.extend(seg.words)
         else:
             _flush()
             curr_start = seg.start
             curr_end = seg.end
             curr_texts = [seg.text]
+            curr_words = list(seg.words)
 
     _flush()
     return blocks

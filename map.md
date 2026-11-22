@@ -29,9 +29,10 @@ swag_edit/
 │
 ├── assets/
 │   ├── catalog.json                                # Inventário semântico dos assets locais
-│   ├── sfx/                                        # Efeitos sonoros curtos (.wav/.mp3)
+│   ├── sfx/                                        # Efeitos sonoros curtos por categoria (.wav/.mp3)
 │   ├── music/                                      # Trilhas de fundo leves (.mp3/.wav)
 │   ├── overlays/                                   # Memes green-screen (.mp4) e overlays (.png)
+│   ├── stickers/                                   # Figurinhas PNG de reação acopladas às legendas (felicidade/tristeza/susto_erro/risada)
 │   └── broll/                                      # Vídeos de apoio para split-screen 9:16 (.mp4)
 │
 ├── data/

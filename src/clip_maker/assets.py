@@ -18,6 +18,13 @@ ASSET_SUBDIRS: dict[str, tuple[str, ...]] = {
     "music": (".mp3", ".wav", ".ogg", ".flac", ".m4a"),
     "overlays": (".mp4", ".mov", ".webm", ".png", ".gif"),
     "broll": (".mp4", ".mkv", ".mov", ".webm"),
+    "stickers": (".png", ".webp", ".gif"),
+}
+
+EMOTION_TO_STICKER_CATEGORIES: dict[str, tuple[str, ...]] = {
+    "ErroSusto": ("susto_erro",),
+    "Felicidade": ("felicidade", "risada"),
+    "Tristeza": ("tristeza",),
 }
 
 
@@ -95,7 +102,42 @@ CATEGORY_DEFAULTS: dict[str, dict[str, Any]] = {
         "trigger": "conversa_amigos_podcast_resenha",
         "default_volume_db": -26.0,
     },
+    "felicidade": {
+        "mood": "happy_sticker",
+        "trigger": "legenda_felicidade_kill_comemoracao",
+        "default_volume_db": 0.0,
+    },
+    "tristeza": {
+        "mood": "sad_sticker",
+        "trigger": "legenda_tristeza_fail_lamento",
+        "default_volume_db": 0.0,
+    },
+    "susto_erro": {
+        "mood": "shock_error_sticker",
+        "trigger": "legenda_erro_susto_morte",
+        "default_volume_db": 0.0,
+    },
+    "risada": {
+        "mood": "laugh_sticker",
+        "trigger": "legenda_risada_piada",
+        "default_volume_db": 0.0,
+    },
 }
+
+
+def find_sticker_for_emotion(
+    emotion: str,
+    catalog: dict[str, dict[str, Any]],
+) -> Path | None:
+    """Return the first available PNG/WebP sticker path matching a subtitle emotion style."""
+    categories = EMOTION_TO_STICKER_CATEGORIES.get(emotion, ())
+    for cat in categories:
+        for meta in catalog.values():
+            if meta.get("type") == "stickers" and meta.get("category") == cat:
+                candidate = Path(str(meta.get("path", "")))
+                if candidate.is_file():
+                    return candidate
+    return None
 
 
 def scan_assets_into_catalog(

@@ -15,7 +15,11 @@ from src.clip_maker.builder import (
 from src.clip_maker.camera import CameraKeyframe, FxCue
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.renderer import parse_duration_from_ffmpeg_stderr, validate_output_clip
-from src.clip_maker.subtitles import generate_ass_subtitle
+from src.clip_maker.subtitles import (
+    classify_subtitle_emotion,
+    generate_ass_subtitle,
+    generate_synced_ass_subtitle,
+)
 
 
 def test_build_youtube_highlight_command_uses_nvenc_and_loudnorm() -> None:
@@ -305,3 +309,38 @@ def test_build_fluid_camera_keyframes_fx_and_sidechain_ducking(tmp_path: Path) -
     assert "hue=s=0:enable='between(t,24.500,25.700)'" in fc
     assert "asplit=2[a0_main][a0_sc]" in fc
     assert "sidechaincompress=threshold=0.03:ratio=6" in fc
+
+
+def test_synced_ass_subtitles_emotion_styles_and_sticker_cues(tmp_path: Path) -> None:
+    assert classify_subtitle_emotion("ai mordi o errado") == "ErroSusto"
+    assert classify_subtitle_emotion("boa peguei todo mundo") == "Felicidade"
+    assert classify_subtitle_emotion("era pra ter comido") == "Tristeza"
+    assert classify_subtitle_emotion("vamos puxar o meio") == "Normal"
+
+    words = [
+        {"start": 100.2, "end": 100.5, "word": "vamos"},
+        {"start": 100.6, "end": 101.0, "word": "puxar"},
+        {"start": 103.0, "end": 103.3, "word": "ai"},
+        {"start": 103.4, "end": 103.8, "word": "errei"},
+        {"start": 103.9, "end": 104.3, "word": "feio"},
+        {"start": 106.0, "end": 106.4, "word": "boa"},
+        {"start": 106.5, "end": 107.0, "word": "matei"},
+    ]
+
+    ass_path, sticker_cues = generate_synced_ass_subtitle(
+        words=words,
+        clip_start=100.0,
+        clip_end=110.0,
+        output_ass_path=tmp_path / "synced.ass",
+        orientation="vertical",
+    )
+    content = ass_path.read_text(encoding="utf-8")
+
+    assert "Style: Normal," in content
+    assert "Style: ErroSusto," in content
+    assert "Style: Felicidade," in content
+    assert "Style: Tristeza," in content
+    assert r"{\c&H0000FFFF&}VAMOS{\c&H00FFFFFF&}" in content
+    assert "ErroSusto,,0,0,0,," in content
+    assert "Felicidade,,0,0,0,," in content
+    assert [c.emotion for c in sticker_cues] == ["ErroSusto", "Felicidade"]

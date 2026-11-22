@@ -13,6 +13,7 @@ from src.audio_intel.extractor import resolve_ffmpeg_binary
 from src.clip_maker.assets import (
     DEFAULT_CATALOG_PATH,
     DEFAULT_RECIPES_PATH,
+    find_sticker_for_emotion,
     load_catalog,
     load_recipes,
     resolve_asset_path,
@@ -27,7 +28,7 @@ from src.clip_maker.builder import (
 )
 from src.clip_maker.camera import CameraKeyframe, FxCue
 from src.clip_maker.compiler import compile_clips
-from src.clip_maker.subtitles import generate_ass_subtitle
+from src.clip_maker.subtitles import generate_ass_subtitle, generate_synced_ass_subtitle
 
 DURATION_REGEX = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 MIN_CLIP_SIZE_BYTES = 100 * 1024
@@ -159,6 +160,28 @@ def _resolve_cut_assets(
     return sfx_cues, bg_music, overlays, split_broll_path, top_splash_path
 
 
+def _load_telemetry_words(manifest: dict[str, Any], manifest_path: Path) -> list[dict[str, Any]]:
+    """Load word-level Whisper timestamps from telemetry_path or sibling *_telemetry.json."""
+    raw_tel = manifest.get("telemetry_path")
+    candidates: list[Path] = []
+    if raw_tel:
+        candidates.append(Path(str(raw_tel)))
+    match_id = manifest.get("match_id")
+    if match_id:
+        candidates.append(manifest_path.parent / f"{match_id}_telemetry.json")
+
+    for path in candidates:
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        words: list[dict[str, Any]] = []
+        for block in data.get("dialogue_blocks", []):
+            words.extend(block.get("words", []))
+        if words:
+            return words
+    return []
+
+
 def render_manifest(
     manifest_path: Path,
     presets_path: Path = DEFAULT_PRESETS_PATH,
@@ -180,6 +203,7 @@ def render_manifest(
     presets = load_presets(presets_path)
     recipes = load_recipes(recipes_path) if Path(recipes_path).is_file() else {}
     catalog = load_catalog(catalog_path)
+    telemetry_words = _load_telemetry_words(manifest, Path(manifest_path))
 
     ffmpeg_bin = resolve_ffmpeg_binary()
     output_dir = Path(output_dir)
@@ -255,17 +279,39 @@ def render_manifest(
             cut.get("burn_subtitles", recipe_cfg.get("burn_subtitles", False) if recipe_cfg else False)
         )
         subtitle_path: Path | None = None
-        if (
-            not is_stream_copy
-            and should_burn_subs
-            and str(cut.get("dialogue_highlight", "")).strip()
-        ):
-            subtitle_path = generate_ass_subtitle(
-                text=str(cut["dialogue_highlight"]),
-                clip_duration=expected_duration,
-                output_ass_path=cache_dir / f"{clip_id}.ass",
-                orientation=orientation,
-            )
+        if not is_stream_copy and should_burn_subs:
+            if telemetry_words:
+                subtitle_path, sticker_cues = generate_synced_ass_subtitle(
+                    words=telemetry_words,
+                    clip_start=ts_start,
+                    clip_end=ts_end,
+                    output_ass_path=cache_dir / f"{clip_id}.ass",
+                    orientation=orientation,
+                )
+                # Attach up to 2 emotion stickers above subtitles when PNG assets exist
+                attached_stickers = 0
+                for cue in sticker_cues:
+                    if attached_stickers >= 2:
+                        break
+                    sticker_file = find_sticker_for_emotion(cue.emotion, catalog)
+                    if sticker_file is not None:
+                        overlays.append(
+                            OverlayCue(
+                                path=sticker_file,
+                                at_sec=cue.start_sec,
+                                duration_sec=max(0.5, cue.end_sec - cue.start_sec),
+                                position="above_subtitle",
+                                scale_width=170,
+                            )
+                        )
+                        attached_stickers += 1
+            elif str(cut.get("dialogue_highlight", "")).strip():
+                subtitle_path = generate_ass_subtitle(
+                    text=str(cut["dialogue_highlight"]),
+                    clip_duration=expected_duration,
+                    output_ass_path=cache_dir / f"{clip_id}.ass",
+                    orientation=orientation,
+                )
 
         try:
             cmd = build_ffmpeg_command(
