@@ -14,6 +14,7 @@ swag_edit/
 ├── README.md                                       # Visão geral, setup e fluxo operacional
 │
 ├── .agents/
+│   ├── learnings.md                                # Aprendizados validados em testes reais (regras de edição/câmera)
 │   └── skills/
 │       ├── swag-audio-intel/
 │       │   └── SKILL.md                            # Protocolo de análise de áudio e Whisper

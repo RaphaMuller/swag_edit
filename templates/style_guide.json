@@ -1,7 +1,7 @@
 {
-  "version": "1.0",
-  "reference_benchmark": "https://www.youtube.com/shorts/ERp0mkAaAxo",
+  "version": "1.1",
   "brand_fixed": {
+    "default_vertical_layout": "shorts_vertical_9_16",
     "title_font": "Arial",
     "title_size_vertical": 52,
     "title_color": "white",
@@ -13,6 +13,7 @@
     "subtitle_color_emphasis": "&H0000FFFF",
     "shorts_safe_margin_bottom_px": 420,
     "music_volume_db": -26.0,
+    "music_cut_fade_out_sec": 0.2,
     "sfx_max_volume_db": -6.0
   },
   "fluid_guardrails": {
@@ -20,30 +21,38 @@
     "max_overlays_per_clip": 1,
     "min_seconds_between_sfx": 8.0,
     "ban_overlays_during_teamfight": true,
-    "release_discord_voice_after_climax": true
+    "release_discord_voice_after_climax": true,
+    "avoid_looping_short_music_hooks": true
+  },
+  "camera_timing_rules": {
+    "default_focus": "pov_or_teamfight_center",
+    "avoid_dead_time_tracking": true,
+    "pan_lead_before_trigger_sec": [0.8, 1.5],
+    "zoom_at_climax_only": true,
+    "return_to_pov_after_climax": true
   },
   "archetypes": {
     "resenha": {
       "description": "Papo entre amigos no Discord, piadas internas e histórias descontraídas.",
-      "default_preset_9_16": "shorts_splash_35_65",
+      "default_preset_9_16": "shorts_vertical_9_16",
       "default_preset_16_9": "youtube_highlight_16_9",
       "subtitles_mode": "continuous",
-      "bg_music_mode": "light_constant",
+      "bg_music_mode": "light_constant_full_track",
       "bg_music_volume_db": -26.0,
       "sfx_policy": "subtle_punchline_only"
     },
     "outplay": {
-      "description": "Jogada de impacto ou fake outplay com arco em 3 atos: buildup musical -> clímax/falha -> liberação da call do Discord.",
-      "default_preset_9_16": "shorts_splash_35_65",
+      "description": "Jogada de impacto ou fake outplay com arco em 3 atos: buildup musical -> clímax/falha com pan+zoom -> liberação da call do Discord.",
+      "default_preset_9_16": "shorts_vertical_9_16",
       "default_preset_16_9": "youtube_highlight_16_9",
       "subtitles_mode": "climax_and_feedback_only",
-      "bg_music_mode": "three_act_buildup_and_cut",
-      "bg_music_fade_in_sec": 3.0,
+      "bg_music_mode": "three_act_buildup_and_fade_cut",
+      "bg_music_fade_in_sec": 2.5,
       "sfx_policy": "impact_or_fail_at_music_cut"
     },
     "reacao_espontanea": {
       "description": "Susto, bug ou acontecimento inesperado sem forçar edição.",
-      "default_preset_9_16": "shorts_splash_35_65",
+      "default_preset_9_16": "shorts_vertical_9_16",
       "default_preset_16_9": "youtube_highlight_16_9",
       "subtitles_mode": "reaction_only",
       "bg_music_mode": "none",
