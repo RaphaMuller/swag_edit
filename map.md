@@ -16,16 +16,16 @@ swag_edit/
 ├── .agents/
 │   ├── learnings.md                                # Aprendizados validados em testes reais (regras de edição/câmera)
 │   └── skills/
-│       ├── swag-audio-intel/
-│       │   └── SKILL.md                            # Protocolo de análise de áudio e Whisper
-│       ├── swag-curator/
-│       │   └── SKILL.md                            # Protocolo de curadoria e regras de corte
-│       ├── swag-clip-maker/
-│       │   └── SKILL.md                            # Protocolo de montagem e presets FFmpeg
-│       ├── swag-edit-director/
-│       │   └── SKILL.md                            # Direção criativa: catálogo de assets, SFX, música e receitas
-│       └── swag-camera-fx/
-│           └── SKILL.md                            # Câmera fluida (pan/zoom keyframes), FX e audio ducking
+│       ├── swag-audio-intel/                       # Protocolo de análise de áudio, Whisper large-v3-turbo e dialogue_blocks
+│       ├── swag-curator/                           # Protocolo de curadoria, pre-roll MOBA e manifesto de corte
+│       ├── swag-edit-director/                     # Direção criativa: 4 arquétipos, catálogo de 54 assets e títulos breves
+│       ├── swag-camera-fx/                         # Câmera fluida (pan/zoom keyframes), FX e audio ducking
+│       ├── swag-clip-maker/                        # Montagem e renderização FFmpeg NVENC
+│       ├── ffmpeg-skill/                           # [Open-Source] kajisho5/ffmpeg-skill (42 ferramentas FFmpeg + gotchas)
+│       ├── remotion-create/                        # [Open-Source] remotion-dev/skills (layout de vídeo e criação React)
+│       ├── remotion-markup/                        # [Open-Source] remotion-dev/skills (crop, zoom, chroma key, SFX, transições)
+│       ├── remotion-captions/                      # [Open-Source] remotion-dev/skills (legendas sincronizadas estilo TikTok)
+│       └── remotion-render/                        # [Open-Source] remotion-dev/skills (renderização 1080p60)
 │
 ├── assets/
 │   ├── catalog.json                                # Inventário semântico dos assets locais
