@@ -59,34 +59,87 @@ def resolve_asset_path(
     raise KeyError(f"Asset '{asset_ref}' not found in catalog or on disk.")
 
 
+CATEGORY_DEFAULTS: dict[str, dict[str, Any]] = {
+    "hit_forte": {
+        "mood": "heavy_impact",
+        "trigger": "burst_dano_alto_oneshot_kill_pesada",
+        "default_volume_db": -6.0,
+    },
+    "hit_fraco": {
+        "mood": "light_tap",
+        "trigger": "cutucada_dano_baixo_farm_pop_leve",
+        "default_volume_db": -9.0,
+    },
+    "falha_comedia": {
+        "mood": "fail_comedy",
+        "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+        "default_volume_db": -6.0,
+    },
+    "reacao_meme": {
+        "mood": "reaction_meme",
+        "trigger": "susto_grito_fala_suspeita_panico_risada",
+        "default_volume_db": -7.0,
+    },
+    "alerta_transicao": {
+        "mood": "transition_alert",
+        "trigger": "inicio_de_corte_gank_alerta_mudanca_cena",
+        "default_volume_db": -10.0,
+    },
+    "outplay_hype": {
+        "mood": "hype_buildup",
+        "trigger": "buildup_outplay_aura_comemoracao",
+        "default_volume_db": -22.0,
+    },
+    "resenha_lofi": {
+        "mood": "chill_banter",
+        "trigger": "conversa_amigos_podcast_resenha",
+        "default_volume_db": -26.0,
+    },
+}
+
+
 def scan_assets_into_catalog(
     assets_root: Path = Path("assets"),
     catalog_path: Path = DEFAULT_CATALOG_PATH,
 ) -> dict[str, dict[str, Any]]:
-    """Scan assets/{sfx,music,overlays,broll} and register any new user files into catalog.json."""
+    """Recursively scan assets/{sfx,music,overlays,broll} and index files by subfolder category."""
     catalog = load_catalog(catalog_path)
+    # Remove stale entries whose files no longer exist on disk
+    catalog = {
+        key: meta
+        for key, meta in catalog.items()
+        if Path(str(meta.get("path", ""))).is_file()
+    }
     known_paths = {Path(str(meta["path"])).as_posix() for meta in catalog.values()}
 
+    root_path = Path(assets_root)
     for asset_type, extensions in ASSET_SUBDIRS.items():
-        folder = Path(assets_root) / asset_type
+        folder = root_path / asset_type
         if not folder.is_dir():
             continue
-        for file_path in sorted(folder.iterdir()):
+        for file_path in sorted(folder.rglob("*")):
             if not file_path.is_file() or file_path.suffix.lower() not in extensions:
                 continue
             rel_posix = file_path.as_posix()
             if rel_posix in known_paths:
                 continue
 
+            rel_parts = file_path.relative_to(folder).parts
+            category = rel_parts[0] if len(rel_parts) > 1 else "geral"
+            cat_defaults = CATEGORY_DEFAULTS.get(category, {})
+
             slug = re.sub(r"[^a-zA-Z0-9_]+", "_", file_path.stem.lower()).strip("_")
             key = f"{asset_type}_{slug}"
             catalog[key] = {
                 "type": asset_type,
+                "category": category,
                 "path": rel_posix,
-                "mood": "custom",
-                "trigger": "user_defined",
-                "default_volume_db": -26.0 if asset_type == "music" else -8.0,
-                "description": f"Asset local ({asset_type}) adicionado pelo operador.",
+                "mood": cat_defaults.get("mood", "custom"),
+                "trigger": cat_defaults.get("trigger", "user_defined"),
+                "default_volume_db": cat_defaults.get(
+                    "default_volume_db", -26.0 if asset_type == "music" else -8.0
+                ),
+                "description": f"Asset ({asset_type}/{category}): {file_path.stem}",
             }
             known_paths.add(rel_posix)
 
@@ -119,7 +172,7 @@ def generate_starter_sfx(sfx_dir: Path = Path("assets/sfx")) -> list[Path]:
     freq_pop = np.linspace(240.0, 920.0, len(t_pop))
     phase_pop = 2.0 * np.pi * np.cumsum(freq_pop) / sr
     pop = np.sin(phase_pop) * np.exp(-t_pop * 28.0)
-    created.append(_write_stereo_wav(sfx_dir / "pop.wav", pop, sr))
+    created.append(_write_stereo_wav(sfx_dir / "hit_fraco" / "pop.wav", pop, sr))
 
     # 2. Whoosh: band-shaped noise swell (0.38s)
     rng = np.random.default_rng(42)
@@ -129,14 +182,14 @@ def generate_starter_sfx(sfx_dir: Path = Path("assets/sfx")) -> list[Path]:
     smooth_noise = np.convolve(noise, kernel, mode="same")
     env_wh = np.sin(np.pi * (t_wh / 0.38)) ** 2
     whoosh = smooth_noise * env_wh
-    created.append(_write_stereo_wav(sfx_dir / "whoosh.wav", whoosh, sr))
+    created.append(_write_stereo_wav(sfx_dir / "alerta_transicao" / "whoosh.wav", whoosh, sr))
 
     # 3. Boom: sub-bass pitch drop 110Hz -> 36Hz (0.65s)
     t_bm = np.linspace(0.0, 0.65, int(sr * 0.65), endpoint=False)
     freq_bm = 36.0 + 74.0 * np.exp(-t_bm * 10.0)
     phase_bm = 2.0 * np.pi * np.cumsum(freq_bm) / sr
     boom = np.tanh(1.8 * np.sin(phase_bm)) * np.exp(-t_bm * 4.5)
-    created.append(_write_stereo_wav(sfx_dir / "boom.wav", boom, sr))
+    created.append(_write_stereo_wav(sfx_dir / "hit_forte" / "boom.wav", boom, sr))
 
     # 4. Alert beep: crisp double tone (0.28s)
     t_al = np.linspace(0.0, 0.28, int(sr * 0.28), endpoint=False)
@@ -144,6 +197,6 @@ def generate_starter_sfx(sfx_dir: Path = Path("assets/sfx")) -> list[Path]:
     tone2 = np.sin(2.0 * np.pi * 1175.0 * t_al) * ((t_al >= 0.14).astype(np.float64))
     env_al = np.exp(-np.mod(t_al, 0.14) * 14.0)
     alert = (tone1 + tone2) * env_al
-    created.append(_write_stereo_wav(sfx_dir / "alert_beep.wav", alert, sr))
+    created.append(_write_stereo_wav(sfx_dir / "alerta_transicao" / "alert_beep.wav", alert, sr))
 
     return created

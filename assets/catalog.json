@@ -1,37 +1,266 @@
 {
   "version": "1.0",
   "assets": {
-    "sfx_pop": {
+    "sfx_alert_beep": {
       "type": "sfx",
-      "path": "assets/sfx/pop.wav",
-      "mood": "light_transition",
-      "trigger": "mudanca_de_assunto_ou_entrada_de_legenda",
-      "default_volume_db": -8.0,
-      "description": "Pop curto e limpo para entrada de texto, piada leve ou troca de tópico."
+      "category": "alerta_transicao",
+      "path": "assets/sfx/alerta_transicao/alert_beep.wav",
+      "mood": "transition_alert",
+      "trigger": "inicio_de_corte_gank_alerta_mudanca_cena",
+      "default_volume_db": -10.0,
+      "description": "Asset (sfx/alerta_transicao): alert_beep"
+    },
+    "sfx_alexis_gaming_cam_alerte_346112": {
+      "type": "sfx",
+      "category": "alerta_transicao",
+      "path": "assets/sfx/alerta_transicao/alexis_gaming_cam-alerte-346112.mp3",
+      "mood": "transition_alert",
+      "trigger": "inicio_de_corte_gank_alerta_mudanca_cena",
+      "default_volume_db": -10.0,
+      "description": "Asset (sfx/alerta_transicao): alexis_gaming_cam-alerte-346112"
     },
     "sfx_whoosh": {
       "type": "sfx",
-      "path": "assets/sfx/whoosh.wav",
-      "mood": "transition",
-      "trigger": "inicio_de_corte_ou_transicao",
+      "category": "alerta_transicao",
+      "path": "assets/sfx/alerta_transicao/whoosh.wav",
+      "mood": "transition_alert",
+      "trigger": "inicio_de_corte_gank_alerta_mudanca_cena",
       "default_volume_db": -10.0,
-      "description": "Whoosh suave de transição entre clipes ou entrada de jogada."
+      "description": "Asset (sfx/alerta_transicao): whoosh"
+    },
+    "sfx_apebble_fart_5_228245": {
+      "type": "sfx",
+      "category": "falha_comedia",
+      "path": "assets/sfx/falha_comedia/apebble-fart-5-228245.mp3",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/falha_comedia): apebble-fart-5-228245"
+    },
+    "sfx_bob_esponja_musica_triste": {
+      "type": "sfx",
+      "category": "falha_comedia",
+      "path": "assets/sfx/falha_comedia/bob-esponja-musica-triste.mp3",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/falha_comedia): bob-esponja-musica-triste"
+    },
+    "sfx_chaves_3": {
+      "type": "sfx",
+      "category": "falha_comedia",
+      "path": "assets/sfx/falha_comedia/chaves_3.mp3",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/falha_comedia): chaves_3"
+    },
+    "sfx_ive_got_this_faaaaaaaaahhhhh": {
+      "type": "sfx",
+      "category": "falha_comedia",
+      "path": "assets/sfx/falha_comedia/ive-got-this-faaaaaaaaahhhhh.mp3",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/falha_comedia): ive-got-this-faaaaaaaaahhhhh"
+    },
+    "sfx_jixaw_metal_pipe_falling_sound": {
+      "type": "sfx",
+      "category": "falha_comedia",
+      "path": "assets/sfx/falha_comedia/jixaw-metal-pipe-falling-sound.mp3",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/falha_comedia): jixaw-metal-pipe-falling-sound"
+    },
+    "sfx_playzz_fah_491090": {
+      "type": "sfx",
+      "category": "falha_comedia",
+      "path": "assets/sfx/falha_comedia/playzz-fah-491090.mp3",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/falha_comedia): playzz-fah-491090"
+    },
+    "sfx_awp_02": {
+      "type": "sfx",
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/awp_02.mp3",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/hit_forte): awp_02"
+    },
+    "sfx_bone_crack": {
+      "type": "sfx",
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/bone-crack.mp3",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/hit_forte): bone-crack"
     },
     "sfx_boom": {
       "type": "sfx",
-      "path": "assets/sfx/boom.wav",
-      "mood": "impact_comedy",
-      "trigger": "punchline_erro_engracado_ou_pico_vocal",
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/boom.wav",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
       "default_volume_db": -6.0,
-      "description": "Sub-bass boom estilo meme para destacar erro engraçado, susto ou punchline."
+      "description": "Asset (sfx/hit_forte): boom"
     },
-    "sfx_alert_beep": {
+    "sfx_dragon_studio_thud_sound_effect_405470": {
       "type": "sfx",
-      "path": "assets/sfx/alert_beep.wav",
-      "mood": "callout_warning",
-      "trigger": "call_de_engage_ou_alerta",
-      "default_volume_db": -10.0,
-      "description": "Sinal curto para destacar uma call importante antes da luta."
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/dragon-studio-thud-sound-effect-405470.mp3",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/hit_forte): dragon-studio-thud-sound-effect-405470"
+    },
+    "sfx_gunshot_sound": {
+      "type": "sfx",
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/gunshot-sound.mp3",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/hit_forte): gunshot-sound"
+    },
+    "sfx_minecraft_explosion_meme_sound_effect": {
+      "type": "sfx",
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/minecraft-explosion-meme-sound-effect.mp3",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/hit_forte): minecraft-explosion-meme-sound-effect"
+    },
+    "sfx_taco_bell_boosted": {
+      "type": "sfx",
+      "category": "hit_forte",
+      "path": "assets/sfx/hit_forte/taco-bell-boosted.mp3",
+      "mood": "heavy_impact",
+      "trigger": "burst_dano_alto_oneshot_kill_pesada",
+      "default_volume_db": -6.0,
+      "description": "Asset (sfx/hit_forte): taco-bell-boosted"
+    },
+    "sfx_money_soundfx": {
+      "type": "sfx",
+      "category": "hit_fraco",
+      "path": "assets/sfx/hit_fraco/money-soundfx.mp3",
+      "mood": "light_tap",
+      "trigger": "cutucada_dano_baixo_farm_pop_leve",
+      "default_volume_db": -9.0,
+      "description": "Asset (sfx/hit_fraco): money-soundfx"
+    },
+    "sfx_pop": {
+      "type": "sfx",
+      "category": "hit_fraco",
+      "path": "assets/sfx/hit_fraco/pop.wav",
+      "mood": "light_tap",
+      "trigger": "cutucada_dano_baixo_farm_pop_leve",
+      "default_volume_db": -9.0,
+      "description": "Asset (sfx/hit_fraco): pop"
+    },
+    "sfx_sub_0987654321_sound_1_167181": {
+      "type": "sfx",
+      "category": "hit_fraco",
+      "path": "assets/sfx/hit_fraco/sub_0987654321-sound-1-167181.mp3",
+      "mood": "light_tap",
+      "trigger": "cutucada_dano_baixo_farm_pop_leve",
+      "default_volume_db": -9.0,
+      "description": "Asset (sfx/hit_fraco): sub_0987654321-sound-1-167181"
+    },
+    "sfx_bem_amigos_terminou": {
+      "type": "sfx",
+      "category": "reacao_meme",
+      "path": "assets/sfx/reacao_meme/bem-amigos-terminou.mp3",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (sfx/reacao_meme): bem-amigos-terminou"
+    },
+    "sfx_foi_quando_gyro_finalmente_entendeu": {
+      "type": "sfx",
+      "category": "reacao_meme",
+      "path": "assets/sfx/reacao_meme/foi-quando-gyro-finalmente-entendeu.mp3",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (sfx/reacao_meme): foi-quando-gyro-finalmente-entendeu"
+    },
+    "sfx_lagzjackson_funny_laughing_sound_effect_205565": {
+      "type": "sfx",
+      "category": "reacao_meme",
+      "path": "assets/sfx/reacao_meme/lagzjackson-funny-laughing-sound-effect-205565.mp3",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (sfx/reacao_meme): lagzjackson-funny-laughing-sound-effect-205565"
+    },
+    "sfx_shelvis_makes_games_sus_meme_sound_181271": {
+      "type": "sfx",
+      "category": "reacao_meme",
+      "path": "assets/sfx/reacao_meme/shelvis_makes_games-sus-meme-sound-181271.mp3",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (sfx/reacao_meme): shelvis_makes_games-sus-meme-sound-181271"
+    },
+    "sfx_tira_tira_caraio_everson_zoio_meme": {
+      "type": "sfx",
+      "category": "reacao_meme",
+      "path": "assets/sfx/reacao_meme/tira-tira-caraio-everson-zoio-meme.mp3",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (sfx/reacao_meme): tira-tira-caraio-everson-zoio-meme"
+    },
+    "sfx_tom_scream": {
+      "type": "sfx",
+      "category": "reacao_meme",
+      "path": "assets/sfx/reacao_meme/tom-scream.mp3",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (sfx/reacao_meme): tom-scream"
+    },
+    "music_ashley_look_at_me": {
+      "type": "music",
+      "category": "outplay_hype",
+      "path": "assets/music/outplay_hype/ashley-look-at-me.mp3",
+      "mood": "hype_buildup",
+      "trigger": "buildup_outplay_aura_comemoracao",
+      "default_volume_db": -22.0,
+      "description": "Asset (music/outplay_hype): ashley-look-at-me"
+    },
+    "music_aura_2": {
+      "type": "music",
+      "category": "outplay_hype",
+      "path": "assets/music/outplay_hype/aura-2.mp3",
+      "mood": "hype_buildup",
+      "trigger": "buildup_outplay_aura_comemoracao",
+      "default_volume_db": -22.0,
+      "description": "Asset (music/outplay_hype): aura-2"
+    },
+    "music_de_copao_na_mao_estourado_8bgzyfk": {
+      "type": "music",
+      "category": "outplay_hype",
+      "path": "assets/music/outplay_hype/de-copao-na-mao-estourado_8BgzYfk.mp3",
+      "mood": "hype_buildup",
+      "trigger": "buildup_outplay_aura_comemoracao",
+      "default_volume_db": -22.0,
+      "description": "Asset (music/outplay_hype): de-copao-na-mao-estourado_8BgzYfk"
+    },
+    "music_montagem_ritmo_astral": {
+      "type": "music",
+      "category": "outplay_hype",
+      "path": "assets/music/outplay_hype/montagem-ritmo-astral.mp3",
+      "mood": "hype_buildup",
+      "trigger": "buildup_outplay_aura_comemoracao",
+      "default_volume_db": -22.0,
+      "description": "Asset (music/outplay_hype): montagem-ritmo-astral"
     }
   }
 }
