@@ -43,6 +43,11 @@ data/cache/*
 data/output/*
 !data/output/.gitkeep
 
+# Remotion Studio
+studio/node_modules/
+studio/out/
+studio/public/media/
+
 # Models & AI Weights
 models/
 *.pt

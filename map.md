@@ -66,6 +66,11 @@ swag_edit/
 └── tests/
     ├── test_analyzer.py                            # Testes unitários com áudio sintético
     └── test_clip_maker.py                          # Testes unitários dos comandos FFmpeg e validação
+├── studio/                                         # Motor visual Remotion (React/TS 1080p60)
+│   ├── package.json                                # Dependências Remotion 4.0.545
+│   └── src/
+│       ├── Root.tsx                                # Registro das composições Remotion
+│       └── SwagShort.tsx                           # Composição 9:16 60fps (blur_wide, victor_crop, spring zoom, legendas, SFX)
 ```
 
 ---
