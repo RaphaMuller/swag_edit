@@ -1,0 +1,147 @@
+"""Local speech-to-text transcription using faster-whisper and event alignment."""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from src.audio_intel.analyzer import AudioEvent, load_wav_mono
+
+LAUGHTER_PATTERN = re.compile(r"\b(k{3,}|h[ae]h[ae]+|ah[ae]+|rs{2,})\b", re.IGNORECASE)
+
+
+def _register_nvidia_dll_dirs() -> None:
+    """Register pip-installed NVIDIA CUDA/cuDNN bin folders on Windows."""
+    if sys.platform != "win32":
+        return
+
+    site_packages = Path(sys.prefix) / "Lib" / "site-packages" / "nvidia"
+    if not site_packages.is_dir():
+        return
+
+    current_path = os.environ.get("PATH", "")
+    added: list[str] = []
+    for bin_dir in site_packages.glob("*/bin"):
+        if bin_dir.is_dir():
+            bin_str = str(bin_dir)
+            if hasattr(os, "add_dll_directory"):
+                os.add_dll_directory(bin_str)
+            if bin_str not in current_path:
+                added.append(bin_str)
+
+    if added:
+        os.environ["PATH"] = os.pathsep.join(added) + os.pathsep + current_path
+
+
+@dataclass(frozen=True)
+class WordTiming:
+    """Single word timestamp returned by faster-whisper."""
+
+    start: float
+    end: float
+    word: str
+
+
+@dataclass(frozen=True)
+class TranscriptSegment:
+    """Single timestamped transcription segment with optional word timings."""
+
+    start: float
+    end: float
+    text: str
+    words: tuple[WordTiming, ...] = ()
+
+
+def resolve_whisper_runtime(
+    device: str = "auto",
+    model_size: str | None = None,
+) -> tuple[str, str, str]:
+    """Select (model_size, device, compute_type) prioritizing CUDA float16 when available."""
+    resolved_device = device
+    if resolved_device == "auto":
+        try:
+            import ctranslate2
+
+            resolved_device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+        except Exception:
+            resolved_device = "cpu"
+
+    if resolved_device == "cuda":
+        return model_size or "small", "cuda", "float16"
+    return model_size or "base", "cpu", "int8"
+
+
+def transcribe_audio(
+    wav_path: Path,
+    model_size: str | None = None,
+    device: str = "auto",
+    language: str | None = "pt",
+) -> list[TranscriptSegment]:
+    """Transcribe a WAV file locally using faster-whisper with word-level timestamps."""
+    _register_nvidia_dll_dirs()
+    from faster_whisper import WhisperModel
+
+    selected_model, selected_device, compute_type = resolve_whisper_runtime(
+        device=device,
+        model_size=model_size,
+    )
+
+    model = WhisperModel(
+        selected_model,
+        device=selected_device,
+        compute_type=compute_type,
+    )
+
+    _sample_rate, samples = load_wav_mono(Path(wav_path))
+
+    segments_iter, _info = model.transcribe(
+        samples,
+        language=language,
+        word_timestamps=True,
+        vad_filter=True,
+    )
+
+    return [
+        TranscriptSegment(
+            start=float(seg.start),
+            end=float(seg.end),
+            text=seg.text.strip(),
+            words=tuple(
+                WordTiming(
+                    start=float(w.start),
+                    end=float(w.end),
+                    word=w.word.strip(),
+                )
+                for w in (getattr(seg, "words", None) or [])
+                if getattr(w, "word", "").strip()
+            ),
+        )
+        for seg in segments_iter
+        if seg.text.strip()
+    ]
+
+
+def align_transcriptions(
+    events: list[AudioEvent],
+    segments: list[TranscriptSegment],
+    padding_sec: float = 1.5,
+) -> list[AudioEvent]:
+    """Attach overlapping transcript text to each detected AudioEvent."""
+    for event in events:
+        win_start = event.timestamp_start - padding_sec
+        win_end = event.timestamp_end + padding_sec
+
+        matched_texts = [
+            seg.text
+            for seg in segments
+            if seg.end >= win_start and seg.start <= win_end
+        ]
+        event.transcription = " ".join(matched_texts).strip()
+
+        if event.classification == "animated_speech" and LAUGHTER_PATTERN.search(event.transcription):
+            event.classification = "laughter"
+
+    return events

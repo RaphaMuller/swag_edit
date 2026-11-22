@@ -1,0 +1,26 @@
+[project]
+name = "swag-edit"
+version = "0.1.0"
+description = "Modular gameplay video editing pipeline with local audio telemetry and LLM-assisted curation."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "faster-whisper>=1.1.0",
+    "imageio-ffmpeg>=0.6.0",
+    "numpy>=2.0.0",
+    "nvidia-cublas-cu12>=12.9.2.10",
+    "nvidia-cudnn-cu12>=9.28.1.4",
+    "scipy>=1.14.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.uv]
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

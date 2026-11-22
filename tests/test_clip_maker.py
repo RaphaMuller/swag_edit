@@ -1,0 +1,173 @@
+"""Unit tests for FFmpeg command builder and post-render validation."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from src.clip_maker.builder import build_ffmpeg_command, load_presets
+from src.clip_maker.compiler import compile_clips
+from src.clip_maker.renderer import parse_duration_from_ffmpeg_stderr, validate_output_clip
+from src.clip_maker.subtitles import generate_ass_subtitle
+
+
+def test_build_youtube_highlight_command_uses_nvenc_and_loudnorm() -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/clip01.mp4"),
+        timestamp_start=119.0,
+        timestamp_end=130.5,
+        preset_name="youtube_highlight_16_9",
+        preset_cfg=presets["youtube_highlight_16_9"],
+    )
+
+    assert cmd[:6] == ["ffmpeg", "-y", "-ss", "119.000", "-i", str(Path("D:/OBS/match.mp4"))]
+    assert "-t" in cmd and cmd[cmd.index("-t") + 1] == "11.500"
+    assert "h264_nvenc" in cmd
+    assert "-rc" in cmd and cmd[cmd.index("-rc") + 1] == "vbr"
+    assert "-cq" in cmd and cmd[cmd.index("-cq") + 1] == "16"
+    assert "-spatial-aq" in cmd and cmd[cmd.index("-spatial-aq") + 1] == "1"
+    assert "-ar" in cmd and cmd[cmd.index("-ar") + 1] == "48000"
+    assert "loudnorm=I=-14:LRA=7:TP=-1.5" in cmd[cmd.index("-af") + 1]
+
+
+def test_build_shorts_vertical_command_applies_crop_and_scale() -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/clip01_shorts.mp4"),
+        timestamp_start=10.0,
+        timestamp_end=35.0,
+        preset_name="shorts_vertical_9_16",
+        preset_cfg=presets["shorts_vertical_9_16"],
+    )
+
+    vf = cmd[cmd.index("-vf") + 1]
+    assert "crop=ih*(9/16):ih:(iw-ow)/2:0" in vf
+    assert "scale=1080:1920" in vf
+
+
+def test_build_lossless_copy_and_cpu_fallback() -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    copy_cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/raw.mp4"),
+        timestamp_start=5.0,
+        timestamp_end=20.0,
+        preset_name="lossless_stream_copy",
+        preset_cfg=presets["lossless_stream_copy"],
+    )
+    assert "-c" in copy_cmd and copy_cmd[copy_cmd.index("-c") + 1] == "copy"
+    assert "-avoid_negative_ts" in copy_cmd
+
+    fallback_cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/fallback.mp4"),
+        timestamp_start=5.0,
+        timestamp_end=20.0,
+        preset_name="youtube_highlight_16_9",
+        preset_cfg=presets["youtube_highlight_16_9"],
+        use_cpu_fallback=True,
+    )
+    assert "libx264" in fallback_cmd
+    assert "h264_nvenc" not in fallback_cmd
+
+
+def test_build_clip_with_fade_appends_fade_out() -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/fade.mp4"),
+        timestamp_start=100.0,
+        timestamp_end=124.0,
+        preset_name="clip_with_fade",
+        preset_cfg=presets["clip_with_fade"],
+    )
+    vf = cmd[cmd.index("-vf") + 1]
+    af = cmd[cmd.index("-af") + 1]
+    assert "fade=t=out:st=23.5:d=0.5" in vf
+    assert "afade=t=out:st=23.5:d=0.5" in af
+
+
+def test_parse_duration_and_validate_missing_file(tmp_path: Path) -> None:
+    sample_stderr = "  Duration: 00:00:24.96, start: 0.000000, bitrate: 8120 kb/s"
+    assert parse_duration_from_ffmpeg_stderr(sample_stderr) == 24.96
+
+    valid, size_bytes, actual_dur, error = validate_output_clip(
+        output_path=tmp_path / "missing.mp4",
+        expected_duration=10.0,
+        ffmpeg_bin="ffmpeg",
+    )
+    assert valid is False
+    assert size_bytes == 0
+    assert actual_dur is None
+    assert "missing" in error.lower()
+
+
+def test_build_shorts_blur_bg_with_ass_subtitles(tmp_path: Path) -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    ass_path = generate_ass_subtitle(
+        text="ai mordi o errado era pra eu ter comido o Ryze",
+        clip_duration=12.0,
+        output_ass_path=tmp_path / "clip03.ass",
+        orientation="vertical",
+    )
+    ass_content = ass_path.read_text(encoding="utf-8")
+    assert "PlayResX: 1080" in ass_content
+    assert "PlayResY: 1920" in ass_content
+    assert "Dialogue: 0," in ass_content
+
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/blur_sub.mp4"),
+        timestamp_start=435.0,
+        timestamp_end=447.0,
+        preset_name="shorts_blur_bg_9_16",
+        preset_cfg=presets["shorts_blur_bg_9_16"],
+        subtitle_path=ass_path,
+    )
+    fc = cmd[cmd.index("-filter_complex") + 1]
+    assert "boxblur=20:5" in fc
+    assert "[vout]ass=" in fc
+    assert cmd[cmd.index("-map") + 1] == "[vsub]"
+
+
+def test_build_desktop_presets_discord_and_1440p() -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    discord_cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/discord.mp4"),
+        timestamp_start=10.0,
+        timestamp_end=25.0,
+        preset_name="desktop_discord_10mb",
+        preset_cfg=presets["desktop_discord_10mb"],
+    )
+    assert "-b:v" in discord_cmd and discord_cmd[discord_cmd.index("-b:v") + 1] == "2500k"
+    assert "-maxrate" in discord_cmd and discord_cmd[discord_cmd.index("-maxrate") + 1] == "3000k"
+
+    vp9_cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=Path("data/output/1440p.mp4"),
+        timestamp_start=10.0,
+        timestamp_end=25.0,
+        preset_name="youtube_1440p_vp9_16_9",
+        preset_cfg=presets["youtube_1440p_vp9_16_9"],
+    )
+    assert "scale=2560:1440:flags=lanczos" in vp9_cmd[vp9_cmd.index("-vf") + 1]
+
+
+def test_compile_clips_raises_on_empty_input(tmp_path: Path) -> None:
+    try:
+        compile_clips([], tmp_path / "out.mp4", ffmpeg_bin="ffmpeg")
+    except ValueError as exc:
+        assert "No valid rendered clips" in str(exc)
+    else:
+        raise AssertionError("Expected ValueError for empty clip list")
