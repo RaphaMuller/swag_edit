@@ -25,6 +25,7 @@ from src.clip_maker.builder import (
     build_ffmpeg_command,
     load_presets,
 )
+from src.clip_maker.camera import CameraKeyframe, FxCue
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.subtitles import generate_ass_subtitle
 
@@ -128,6 +129,7 @@ def _resolve_cut_assets(
             volume_db=float(raw_bg.get("volume_db", meta.get("default_volume_db", default_vol))),
             fade_in_sec=float(raw_bg.get("fade_in_sec", 0.0)),
             cut_at_sec=float(raw_bg["cut_at_sec"]) if raw_bg.get("cut_at_sec") is not None else None,
+            ducking=bool(raw_bg.get("ducking", False)),
         )
 
     overlays: list[OverlayCue] = []
@@ -229,6 +231,25 @@ def render_manifest(
             if cut.get("title_duration_sec") is not None
             else None
         )
+        crop_x_anchor = str(cut["crop_x_anchor"]) if cut.get("crop_x_anchor") else None
+        camera_keyframes = [
+            CameraKeyframe(
+                t=float(kf["t"]),
+                x=float(kf.get("x", 0.5)),
+                y=float(kf.get("y", 0.5)),
+                zoom=float(kf.get("zoom", 1.0)),
+            )
+            for kf in cut.get("camera_keyframes", [])
+        ]
+        fx_cues = [
+            FxCue(
+                type=str(fx["type"]),
+                at_sec=float(fx["at_sec"]),
+                duration_sec=float(fx.get("duration_sec", 0.35)),
+                strength=float(fx.get("strength", 1.15)),
+            )
+            for fx in cut.get("fx_cues", [])
+        ]
 
         should_burn_subs = bool(
             cut.get("burn_subtitles", recipe_cfg.get("burn_subtitles", False) if recipe_cfg else False)
@@ -264,6 +285,9 @@ def render_manifest(
                 top_splash_path=top_splash_path,
                 seam_title=seam_title,
                 title_duration_sec=title_duration_sec,
+                crop_x_anchor=crop_x_anchor,
+                camera_keyframes=camera_keyframes,
+                fx_cues=fx_cues,
             )
 
             if dry_run:

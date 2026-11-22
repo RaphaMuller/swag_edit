@@ -14,6 +14,7 @@ from src.clip_maker.builder import (
     build_ffmpeg_command,
     load_presets,
 )
+from src.clip_maker.camera import CameraKeyframe, FxCue, build_camera_filter_chain
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.renderer import RenderReport, render_manifest, validate_output_clip
 from src.clip_maker.subtitles import generate_ass_subtitle

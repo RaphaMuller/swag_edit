@@ -12,6 +12,7 @@ from src.clip_maker.builder import (
     build_ffmpeg_command,
     load_presets,
 )
+from src.clip_maker.camera import CameraKeyframe, FxCue
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.renderer import parse_duration_from_ffmpeg_stderr, validate_output_clip
 from src.clip_maker.subtitles import generate_ass_subtitle
@@ -261,3 +262,38 @@ def test_build_shorts_splash_35_65_with_welcome_title_and_3act_music(tmp_path: P
     assert "enable='between(t,0,4.50)'" in fc
     assert "atrim=0:24.500,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=3.000[abg]" in fc
     assert "adelay=24500|24500,volume=-6.0dB" in fc
+
+
+def test_build_fluid_camera_keyframes_fx_and_sidechain_ducking(tmp_path: Path) -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=tmp_path / "pan_cho.mp4",
+        timestamp_start=427.5,
+        timestamp_end=472.0,
+        preset_name="shorts_splash_35_65",
+        preset_cfg=presets["shorts_splash_35_65"],
+        camera_keyframes=[
+            CameraKeyframe(t=0.0, x=0.45, y=0.50, zoom=1.0),
+            CameraKeyframe(t=22.0, x=0.85, y=0.50, zoom=1.15),
+        ],
+        fx_cues=[
+            FxCue(type="screen_shake", at_sec=24.5, duration_sec=0.35, strength=1.18),
+            FxCue(type="bw_flash", at_sec=24.5, duration_sec=1.2),
+        ],
+        bg_music=BgMusicTrack(
+            path=Path("assets/music/outplay_hype/aura-2.mp3"),
+            volume_db=-22.0,
+            fade_in_sec=2.5,
+            cut_at_sec=24.5,
+            ducking=True,
+        ),
+    )
+
+    fc = cmd[cmd.index("-filter_complex") + 1]
+    assert "if(lt(t,22.000)" in fc
+    assert "sin((t-24.500)*65)" in fc
+    assert "hue=s=0:enable='between(t,24.500,25.700)'" in fc
+    assert "asplit=2[a0_main][a0_sc]" in fc
+    assert "sidechaincompress=threshold=0.03:ratio=6" in fc

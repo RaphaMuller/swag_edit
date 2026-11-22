@@ -21,8 +21,10 @@ swag_edit/
 │       │   └── SKILL.md                            # Protocolo de curadoria e regras de corte
 │       ├── swag-clip-maker/
 │       │   └── SKILL.md                            # Protocolo de montagem e presets FFmpeg
-│       └── swag-edit-director/
-│           └── SKILL.md                            # Direção criativa: catálogo de assets, SFX, música e receitas
+│       ├── swag-edit-director/
+│       │   └── SKILL.md                            # Direção criativa: catálogo de assets, SFX, música e receitas
+│       └── swag-camera-fx/
+│           └── SKILL.md                            # Câmera fluida (pan/zoom keyframes), FX e audio ducking
 │
 ├── assets/
 │   ├── catalog.json                                # Inventário semântico dos assets locais
@@ -51,8 +53,9 @@ swag_edit/
 │   │   └── cli.py                                  # Entrada CLI que gera *_telemetry.json
 │   └── clip_maker/
 │       ├── __init__.py                             # Exports públicos do pacote clip_maker
-│       ├── assets.py                               # Catálogo de assets, auto-scan, receitas e starter SFX
-│       ├── builder.py                              # Montagem FFmpeg multi-input (SFX, música, overlay, split, ass)
+│       ├── assets.py                               # Catálogo de assets, auto-scan recursivo, receitas e starter SFX
+│       ├── camera.py                               # Câmera fluida (pan/zoom keyframes, crop_x_anchor, shake, bw_flash)
+│       ├── builder.py                              # Montagem FFmpeg multi-input (SFX, música+ducking, overlay, split, ass)
 │       ├── subtitles.py                            # Gerador de legendas .ass para Shorts (9:16) e Desktop (16:9)
 │       ├── compiler.py                             # Concatenação lossless de clipes em vídeo único
 │       ├── renderer.py                             # Execução NVENC/fallback, receitas e checklist pós-render

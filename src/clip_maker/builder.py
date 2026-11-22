@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from src.clip_maker.camera import CameraKeyframe, FxCue, build_camera_filter_chain
+
 DEFAULT_PRESETS_PATH = Path("templates/ffmpeg_presets.json")
 
 OVERLAY_POSITIONS: dict[str, tuple[str, str]] = {
@@ -32,12 +34,13 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 
 @dataclass(frozen=True)
 class BgMusicTrack:
-    """Resolved looping background music track with optional 3-act fade-in and climax cut."""
+    """Resolved looping background music track with optional 3-act fade-in, climax cut, and voice ducking."""
 
     path: Path
     volume_db: float = -26.0
     fade_in_sec: float = 0.0
     cut_at_sec: float | None = None
+    ducking: bool = False
 
 
 def escape_drawtext(text: str) -> str:
@@ -97,6 +100,9 @@ def build_ffmpeg_command(
     top_splash_path: Path | None = None,
     seam_title: str | None = None,
     title_duration_sec: float | None = None,
+    crop_x_anchor: str | None = None,
+    camera_keyframes: list[CameraKeyframe] | None = None,
+    fx_cues: list[FxCue] | None = None,
 ) -> list[str]:
     """Build an FFmpeg CLI argument list supporting presets, .ass subtitles, SFX, music, overlays, and split-screen."""
     duration = round(timestamp_end - timestamp_start, 3)
@@ -182,6 +188,9 @@ def build_ffmpeg_command(
         or bg_music_idx is not None
         or sfx_indices
         or seam_title
+        or crop_x_anchor
+        or camera_keyframes
+        or fx_cues
     )
 
     if needs_complex_graph:
@@ -189,25 +198,27 @@ def build_ffmpeg_command(
 
         # --- Video graph ---
         if layout == "splash_35_65":
+            bot_chain = build_camera_filter_chain(
+                target_w=1080,
+                target_h=1248,
+                crop_hud_ratio=0.86,
+                crop_x_anchor=crop_x_anchor,
+                camera_keyframes=camera_keyframes,
+                fx_cues=fx_cues,
+            )
             if splash_idx is not None:
                 graph_parts.append(
                     f"[{splash_idx}:v]scale=1080:672:force_original_aspect_ratio=increase:flags=lanczos,"
                     "crop=1080:672,eq=brightness=-0.12:contrast=1.08,vignette=PI/4[vtop]"
                 )
-                graph_parts.append(
-                    "[0:v]crop=iw:ih*0.86:0:0,"
-                    "scale=1080:1248:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1248[vbot]"
-                )
+                graph_parts.append(f"[0:v]{bot_chain}[vbot]")
             else:
                 graph_parts.append("[0:v]split=2[vsrc_top][vsrc_bot]")
                 graph_parts.append(
                     "[vsrc_top]scale=1080:672:force_original_aspect_ratio=increase,"
                     "crop=1080:672,boxblur=18:4,eq=brightness=-0.22[vtop]"
                 )
-                graph_parts.append(
-                    "[vsrc_bot]crop=iw:ih*0.86:0:0,"
-                    "scale=1080:1248:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1248[vbot]"
-                )
+                graph_parts.append(f"[vsrc_bot]{bot_chain}[vbot]")
             graph_parts.append("[vtop][vbot]vstack=inputs=2[vcurr]")
             video_label = "[vcurr]"
         elif broll_idx is not None:
@@ -222,6 +233,17 @@ def build_ffmpeg_command(
         elif filter_complex:
             graph_parts.append(str(filter_complex))
             video_label = "[vout]"
+        elif (crop_x_anchor or camera_keyframes or fx_cues) and preset_cfg.get("orientation") == "vertical":
+            cam_chain = build_camera_filter_chain(
+                target_w=1080,
+                target_h=1920,
+                crop_hud_ratio=0.86,
+                crop_x_anchor=crop_x_anchor,
+                camera_keyframes=camera_keyframes,
+                fx_cues=fx_cues,
+            )
+            graph_parts.append(f"[0:v]{cam_chain}[vbase]")
+            video_label = "[vbase]"
         elif video_filters:
             graph_parts.append(f"[0:v]{','.join(video_filters)}[vbase]")
             video_label = "[vbase]"
@@ -270,8 +292,14 @@ def build_ffmpeg_command(
         has_extra_audio = bg_music_idx is not None or bool(sfx_indices)
         if has_extra_audio:
             base_af = ",".join(audio_filters) if audio_filters else "anull"
-            graph_parts.append(f"[0:a]{base_af}[a0]")
-            mix_inputs = ["[a0]"]
+            use_ducking = bg_music_idx is not None and bg_music is not None and bg_music.ducking
+
+            if use_ducking:
+                graph_parts.append(f"[0:a]{base_af},asplit=2[a0_main][a0_sc]")
+                mix_inputs = ["[a0_main]"]
+            else:
+                graph_parts.append(f"[0:a]{base_af}[a0]")
+                mix_inputs = ["[a0]"]
 
             if bg_music_idx is not None and bg_music is not None:
                 music_end = (
@@ -286,7 +314,13 @@ def build_ffmpeg_command(
                 ]
                 if bg_music.fade_in_sec > 0:
                     bg_chain.append(f"afade=t=in:st=0:d={bg_music.fade_in_sec:.3f}")
-                graph_parts.append(f"[{bg_music_idx}:a]{','.join(bg_chain)}[abg]")
+                if use_ducking:
+                    graph_parts.append(f"[{bg_music_idx}:a]{','.join(bg_chain)}[abg_raw]")
+                    graph_parts.append(
+                        "[abg_raw][a0_sc]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=350[abg]"
+                    )
+                else:
+                    graph_parts.append(f"[{bg_music_idx}:a]{','.join(bg_chain)}[abg]")
                 mix_inputs.append("[abg]")
 
             for sfx_num, (inp_idx, cue) in enumerate(sfx_indices):
