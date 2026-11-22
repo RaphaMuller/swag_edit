@@ -37,8 +37,9 @@ swag_edit/
 │   └── output/                                     # Clipes finais renderizados (.mp4)
 │
 ├── templates/
-│   ├── ffmpeg_presets.json                         # Presets técnicos (9:16 Shorts, 16:9 Desktop, Lossless)
-│   └── edit_recipes.json                           # Receitas criativas (banter podcast, action hype, split-screen)
+│   ├── ffmpeg_presets.json                         # Presets técnicos (9:16 35/65, blur, zoom, 16:9 Desktop, Lossless)
+│   ├── edit_recipes.json                           # Receitas criativas (banter podcast, action hype, split-screen)
+│   └── style_guide.json                            # Design System fixo + 4 arquétipos (resenha, outplay, reação, gameplay)
 │
 ├── pyproject.toml                                  # Configuração Python 3.12 e dependências (uv)
 ├── src/

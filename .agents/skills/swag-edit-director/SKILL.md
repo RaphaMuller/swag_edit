@@ -1,64 +1,69 @@
 ---
 name: swag-edit-director
-description: Direção criativa de edição: consulta assets/catalog.json e templates/edit_recipes.json para enriquecer o cut_manifest.json com receitas (9:16 Shorts/TikTok ou Desktop), cues de SFX, trilha de fundo, overlays/chroma-key e split-screen b-roll.
+description: Direção criativa de edição: aplica os 4 arquétipos de templates/style_guide.json (resenha, outplay, reacao_espontanea, gameplay_padrao), gera títulos curtos de boas-vindas (2-5 palavras) e seleciona SFX, música em 3 atos e overlays reais de assets/catalog.json.
 ---
 
 # Skill: swag-edit-director
 
-Manual operacional para transformar cortes brutos em edições prontas para publicação usando o kit de assets local.
+Manual operacional para dirigir edições com identidade consistente e sem poluir a call do Discord.
 
 ## 🎯 Objetivo
-Ler os assets disponíveis em `assets/catalog.json` e aplicar receitas de `templates/edit_recipes.json` sobre o `cut_manifest.json` sem inventar arquivos inexistentes.
+Ler `templates/style_guide.json`, `assets/catalog.json` e `templates/edit_recipes.json` para enriquecer o `cut_manifest.json` respeitando os limites fluidos do canal.
 
 ---
 
-## 🛠️ Protocolo de Direção Criativa
+## 🧭 Os 4 Arquétipos Editoriais (`templates/style_guide.json`)
 
-1. **Inspecionar Inventário Real:**
-   * Ler `assets/catalog.json` (ou rodar `uv run python -m src.clip_maker.cli --scan-assets` para indexar arquivos novos adicionados em `assets/{sfx,music,overlays,broll}`).
-   * Nunca referenciar um asset que não exista no disco.
-
-2. **Escolher Receita por Categoria do Clipe:**
-   * `group_banter` (Resenha/Piadas) → `shorts_banter_podcast` (9:16 blur bg + legendas `.ass` + trilha baixa `-26 dB` se houver música em `assets/music/`).
-   * `gameplay_action` (Teamfight/Jogada) → `shorts_action_hype` ou `youtube_montage_clean`.
-   * Retenção visual extra (TikTok/Shorts) → `shorts_split_retention` (exige um `split_broll` em `assets/broll/`).
-
-3. **Inserção de Cues de SFX, Música e Overlays no Manifesto:**
-   Cada corte em `cuts[]` no `cut_manifest.json` aceita os campos opcionais:
-   ```json
-   {
-     "clip_id": "banter_01_numero_primo",
-     "category": "group_banter",
-     "recipe": "shorts_banter_podcast",
-     "timestamp_start": 365.0,
-     "timestamp_end": 429.0,
-     "target_filename": "banter_01_shorts.mp4",
-     "dialogue_highlight": "o matemático lá com Claude descobriu o próximo número primo... vale 1 milhão",
-     "burn_subtitles": true,
-     "sfx_cues": [
-       {"asset": "sfx_boom", "at_sec": 14.5, "volume_db": -6.0}
-     ],
-     "bg_music": {
-       "asset": "music_lofi_01",
-       "volume_db": -26.0
-     },
-     "overlays": [
-       {
-         "asset": "overlay_meme_01",
-         "at_sec": 14.2,
-         "duration_sec": 2.5,
-         "chroma_key": "0x00ff00",
-         "position": "bottom_center",
-         "scale_width": 480
-       }
-     ],
-     "split_broll": "broll_parkour_01"
-   }
-   ```
+1. **`resenha` (Papo de Amigos / Discord):**
+   * Call 100% protagonista + música leve constante (`-26 dB`) + legendas `.ass` contínuas + SFX sutil só na punchline.
+2. **`outplay` (Jogada ou Fake Outplay — Arco em 3 Atos):**
+   * **Ato 1 (Buildup):** música entra crescendo (`fade_in_sec: 3.0`) durante o setup da jogada.
+   * **Ato 2 (Clímax / Quebra):** `cut_at_sec` corta a música seco no erro ou impacto + dispara SFX (`sfx_boom` ou SFX de falha).
+   * **Ato 3 (Respiro Humano):** áudio do Discord liberado 100% com a risada/feedback dos amigos encerrando o corte.
+3. **`reacao_espontanea` (Susto / Bug / Momento Inesperado):**
+   * Zero música; preserva 100% da naturalidade da call; legenda só na reação.
+4. **`gameplay_padrao` (Highlight / Compilado Desktop 16:9):**
+   * Qualidade máxima NVENC CQ 16 (`youtube_highlight_16_9` / `clip_with_fade`) e transições limpas.
 
 ---
 
-## ⚠️ Regras de Bom Senso Editorial
-* **Menos é mais:** no máximo 1 SFX a cada 10–15 segundos; nunca sobrepor SFX durante uma frase importante em volume alto (`volume_db <= -6.0`).
-* **Trilha de fundo (`bg_music`):** manter entre `-24 dB` e `-30 dB` para nunca competir com a voz do grupo.
-* **Respeitar limites de `AGENTS.md`:** arquivos em `assets/` e gravações originais são sempre `read-only`.
+## 🏷️ Regra do Título de Boas-Vindas (`seam_title`)
+
+* O agente **sempre propõe automaticamente** um `seam_title` breve (**2 a 5 palavras**) que funcione como "boas-vindas" discreto na linha divisória do layout `shorts_splash_35_65` sem roubar espaço da tela.
+* Exemplos bons: `"Tahm Kench no ARAM"`, `"Papo de Número Primo"`, `"Quando a Ult Falha"`.
+* Usar `title_duration_sec: 4.5` (aparece na abertura e some suavemente) ou `null` para manter fixo na divisória.
+
+---
+
+## 📋 Exemplo de Corte Enriquecido (Arco 3 Atos `outplay`)
+
+```json
+{
+  "clip_id": "outplay_01_mordi_o_errado",
+  "archetype": "outplay",
+  "timestamp_start": 427.5,
+  "timestamp_end": 472.0,
+  "target_filename": "outplay_01_mordi_o_errado_9_16.mp4",
+  "seam_title": "Era pra Comer o Ryze",
+  "title_duration_sec": 4.5,
+  "top_splash": "overlays_tahm_kench_splash",
+  "dialogue_highlight": "ai mordi o errado... era pra ter comido o Ryze",
+  "burn_subtitles": true,
+  "bg_music": {
+    "asset": "music_hype_buildup",
+    "volume_db": -22.0,
+    "fade_in_sec": 3.0,
+    "cut_at_sec": 24.5
+  },
+  "sfx_cues": [
+    {"asset": "sfx_boom", "at_sec": 24.5, "volume_db": -6.0}
+  ]
+}
+```
+
+---
+
+## ⚠️ Guardrails (Limites Contra Exagero)
+* Máximo **2 SFX a cada 30s** (mínimo `8s` entre efeitos).
+* Máximo **1 overlay/meme por clipe**; proibido overlay tampando teamfight crítica.
+* Nunca referenciar asset que não exista em `assets/catalog.json` (rodar `--scan-assets` após adicionar novos arquivos).

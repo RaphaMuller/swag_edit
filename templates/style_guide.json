@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "reference_benchmark": "https://www.youtube.com/shorts/ERp0mkAaAxo",
+  "brand_fixed": {
+    "title_font": "Arial",
+    "title_size_vertical": 52,
+    "title_color": "white",
+    "title_border_px": 4,
+    "title_max_words": 5,
+    "title_role": "welcome_brief",
+    "default_title_duration_sec": 4.5,
+    "subtitle_color_default": "&H00FFFFFF",
+    "subtitle_color_emphasis": "&H0000FFFF",
+    "shorts_safe_margin_bottom_px": 420,
+    "music_volume_db": -26.0,
+    "sfx_max_volume_db": -6.0
+  },
+  "fluid_guardrails": {
+    "max_sfx_per_30s": 2,
+    "max_overlays_per_clip": 1,
+    "min_seconds_between_sfx": 8.0,
+    "ban_overlays_during_teamfight": true,
+    "release_discord_voice_after_climax": true
+  },
+  "archetypes": {
+    "resenha": {
+      "description": "Papo entre amigos no Discord, piadas internas e histórias descontraídas.",
+      "default_preset_9_16": "shorts_splash_35_65",
+      "default_preset_16_9": "youtube_highlight_16_9",
+      "subtitles_mode": "continuous",
+      "bg_music_mode": "light_constant",
+      "bg_music_volume_db": -26.0,
+      "sfx_policy": "subtle_punchline_only"
+    },
+    "outplay": {
+      "description": "Jogada de impacto ou fake outplay com arco em 3 atos: buildup musical -> clímax/falha -> liberação da call do Discord.",
+      "default_preset_9_16": "shorts_splash_35_65",
+      "default_preset_16_9": "youtube_highlight_16_9",
+      "subtitles_mode": "climax_and_feedback_only",
+      "bg_music_mode": "three_act_buildup_and_cut",
+      "bg_music_fade_in_sec": 3.0,
+      "sfx_policy": "impact_or_fail_at_music_cut"
+    },
+    "reacao_espontanea": {
+      "description": "Susto, bug ou acontecimento inesperado sem forçar edição.",
+      "default_preset_9_16": "shorts_splash_35_65",
+      "default_preset_16_9": "youtube_highlight_16_9",
+      "subtitles_mode": "reaction_only",
+      "bg_music_mode": "none",
+      "sfx_policy": "minimal_or_none"
+    },
+    "gameplay_padrao": {
+      "description": "Highlight corrido ou partida completa com foco em clareza e ritmo limpo (YouTube Desktop 16:9).",
+      "default_preset_9_16": "shorts_blur_bg_9_16",
+      "default_preset_16_9": "clip_with_fade",
+      "subtitles_mode": "off",
+      "bg_music_mode": "none",
+      "sfx_policy": "clean_transitions_only"
+    }
+  }
+}

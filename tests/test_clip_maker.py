@@ -229,3 +229,35 @@ def test_starter_sfx_generation_and_catalog_scan(tmp_path: Path) -> None:
     recipes = load_recipes(Path("templates/edit_recipes.json"))
     assert "shorts_banter_podcast" in recipes
     assert "shorts_split_retention" in recipes
+
+
+def test_build_shorts_splash_35_65_with_welcome_title_and_3act_music(tmp_path: Path) -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=tmp_path / "outplay_35_65.mp4",
+        timestamp_start=427.5,
+        timestamp_end=472.0,
+        preset_name="shorts_splash_35_65",
+        preset_cfg=presets["shorts_splash_35_65"],
+        top_splash_path=Path("assets/overlays/tahm.png"),
+        seam_title="Era pra Comer o Ryze",
+        title_duration_sec=4.5,
+        bg_music=BgMusicTrack(
+            path=Path("assets/music/hype.mp3"),
+            volume_db=-22.0,
+            fade_in_sec=3.0,
+            cut_at_sec=24.5,
+        ),
+        sfx_cues=[SfxCue(path=Path("assets/sfx/boom.wav"), at_sec=24.5, volume_db=-6.0)],
+    )
+
+    assert "-loop" in cmd
+    fc = cmd[cmd.index("-filter_complex") + 1]
+    assert "crop=1080:672" in fc
+    assert "crop=iw:ih*0.86:0:0" in fc
+    assert "drawtext=font=Arial:text='Era pra Comer o Ryze'" in fc
+    assert "enable='between(t,0,4.50)'" in fc
+    assert "atrim=0:24.500,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=3.000[abg]" in fc
+    assert "adelay=24500|24500,volume=-6.0dB" in fc

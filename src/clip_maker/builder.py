@@ -27,12 +27,27 @@ class SfxCue:
     volume_db: float = -8.0
 
 
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+
+
 @dataclass(frozen=True)
 class BgMusicTrack:
-    """Resolved looping background music track mixed under the voice."""
+    """Resolved looping background music track with optional 3-act fade-in and climax cut."""
 
     path: Path
     volume_db: float = -26.0
+    fade_in_sec: float = 0.0
+    cut_at_sec: float | None = None
+
+
+def escape_drawtext(text: str) -> str:
+    """Escape text for FFmpeg drawtext filter."""
+    return (
+        text.replace("\\", "\\\\")
+        .replace(":", "\\:")
+        .replace("'", "\\'")
+        .replace("%", "\\%")
+    )
 
 
 @dataclass(frozen=True)
@@ -79,6 +94,9 @@ def build_ffmpeg_command(
     bg_music: BgMusicTrack | None = None,
     overlays: list[OverlayCue] | None = None,
     split_broll_path: Path | None = None,
+    top_splash_path: Path | None = None,
+    seam_title: str | None = None,
+    title_duration_sec: float | None = None,
 ) -> list[str]:
     """Build an FFmpeg CLI argument list supporting presets, .ass subtitles, SFX, music, overlays, and split-screen."""
     duration = round(timestamp_end - timestamp_start, 3)
@@ -112,10 +130,20 @@ def build_ffmpeg_command(
         return cmd
 
     next_input_idx = 1
+    splash_idx: int | None = None
     broll_idx: int | None = None
     overlay_indices: list[tuple[int, OverlayCue]] = []
     bg_music_idx: int | None = None
     sfx_indices: list[tuple[int, SfxCue]] = []
+
+    layout = preset_cfg.get("layout")
+    if layout == "splash_35_65" and top_splash_path is not None:
+        if top_splash_path.suffix.lower() in IMAGE_EXTENSIONS:
+            cmd.extend(["-loop", "1", "-i", str(top_splash_path)])
+        else:
+            cmd.extend(["-stream_loop", "-1", "-i", str(top_splash_path)])
+        splash_idx = next_input_idx
+        next_input_idx += 1
 
     if split_broll_path is not None:
         cmd.extend(["-stream_loop", "-1", "-i", str(split_broll_path)])
@@ -147,14 +175,42 @@ def build_ffmpeg_command(
         audio_filters.insert(1, f"afade=t=out:st={fade_out_start}:d=0.5")
 
     needs_complex_graph = bool(
-        filter_complex or broll_idx is not None or overlay_indices or bg_music_idx is not None or sfx_indices
+        layout == "splash_35_65"
+        or filter_complex
+        or broll_idx is not None
+        or overlay_indices
+        or bg_music_idx is not None
+        or sfx_indices
+        or seam_title
     )
 
     if needs_complex_graph:
         graph_parts: list[str] = []
 
         # --- Video graph ---
-        if broll_idx is not None:
+        if layout == "splash_35_65":
+            if splash_idx is not None:
+                graph_parts.append(
+                    f"[{splash_idx}:v]scale=1080:672:force_original_aspect_ratio=increase:flags=lanczos,"
+                    "crop=1080:672,eq=brightness=-0.12:contrast=1.08,vignette=PI/4[vtop]"
+                )
+                graph_parts.append(
+                    "[0:v]crop=iw:ih*0.86:0:0,"
+                    "scale=1080:1248:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1248[vbot]"
+                )
+            else:
+                graph_parts.append("[0:v]split=2[vsrc_top][vsrc_bot]")
+                graph_parts.append(
+                    "[vsrc_top]scale=1080:672:force_original_aspect_ratio=increase,"
+                    "crop=1080:672,boxblur=18:4,eq=brightness=-0.22[vtop]"
+                )
+                graph_parts.append(
+                    "[vsrc_bot]crop=iw:ih*0.86:0:0,"
+                    "scale=1080:1248:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1248[vbot]"
+                )
+            graph_parts.append("[vtop][vbot]vstack=inputs=2[vcurr]")
+            video_label = "[vcurr]"
+        elif broll_idx is not None:
             graph_parts.append(
                 "[0:v]scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960[vtop]"
             )
@@ -191,6 +247,19 @@ def build_ffmpeg_command(
             )
             video_label = next_v
 
+        if seam_title and seam_title.strip():
+            escaped_title = escape_drawtext(seam_title.strip())
+            y_pos = "672-text_h/2" if layout == "splash_35_65" else "80"
+            draw_opts = (
+                f"drawtext=font=Arial:text='{escaped_title}':fontsize=52:fontcolor=white:"
+                f"borderw=4:bordercolor=black:shadowx=2:shadowy=2:x=(w-text_w)/2:y={y_pos}"
+            )
+            if title_duration_sec is not None and title_duration_sec > 0:
+                draw_opts += f":enable='between(t,0,{title_duration_sec:.2f})'"
+            src_v = f"[{video_label}]" if not video_label.startswith("[") else video_label
+            graph_parts.append(f"{src_v}{draw_opts}[vtitle]")
+            video_label = "[vtitle]"
+
         if subtitle_path is not None:
             escaped_ass = escape_ffmpeg_filter_path(subtitle_path)
             src_v = f"[{video_label}]" if not video_label.startswith("[") else video_label
@@ -205,10 +274,19 @@ def build_ffmpeg_command(
             mix_inputs = ["[a0]"]
 
             if bg_music_idx is not None and bg_music is not None:
-                graph_parts.append(
-                    f"[{bg_music_idx}:a]volume={bg_music.volume_db}dB,"
-                    f"atrim=0:{duration:.3f},asetpts=PTS-STARTPTS[abg]"
+                music_end = (
+                    min(duration, bg_music.cut_at_sec)
+                    if bg_music.cut_at_sec is not None and bg_music.cut_at_sec > 0
+                    else duration
                 )
+                bg_chain = [
+                    f"volume={bg_music.volume_db}dB",
+                    f"atrim=0:{music_end:.3f}",
+                    "asetpts=PTS-STARTPTS",
+                ]
+                if bg_music.fade_in_sec > 0:
+                    bg_chain.append(f"afade=t=in:st=0:d={bg_music.fade_in_sec:.3f}")
+                graph_parts.append(f"[{bg_music_idx}:a]{','.join(bg_chain)}[abg]")
                 mix_inputs.append("[abg]")
 
             for sfx_num, (inp_idx, cue) in enumerate(sfx_indices):

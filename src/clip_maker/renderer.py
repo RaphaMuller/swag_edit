@@ -101,7 +101,7 @@ def _resolve_cut_assets(
     cut: dict[str, Any],
     recipe_cfg: dict[str, Any] | None,
     catalog: dict[str, dict[str, Any]],
-) -> tuple[list[SfxCue], BgMusicTrack | None, list[OverlayCue], Path | None]:
+) -> tuple[list[SfxCue], BgMusicTrack | None, list[OverlayCue], Path | None, Path | None]:
     raw_sfx = list(recipe_cfg.get("default_sfx_cues", [])) if recipe_cfg else []
     raw_sfx.extend(cut.get("sfx_cues", []))
 
@@ -126,6 +126,8 @@ def _resolve_cut_assets(
         bg_music = BgMusicTrack(
             path=bg_path,
             volume_db=float(raw_bg.get("volume_db", meta.get("default_volume_db", default_vol))),
+            fade_in_sec=float(raw_bg.get("fade_in_sec", 0.0)),
+            cut_at_sec=float(raw_bg["cut_at_sec"]) if raw_bg.get("cut_at_sec") is not None else None,
         )
 
     overlays: list[OverlayCue] = []
@@ -147,7 +149,12 @@ def _resolve_cut_assets(
     if raw_broll:
         split_broll_path, _meta = resolve_asset_path(str(raw_broll), catalog)
 
-    return sfx_cues, bg_music, overlays, split_broll_path
+    top_splash_path: Path | None = None
+    raw_splash = cut.get("top_splash")
+    if raw_splash:
+        top_splash_path, _meta = resolve_asset_path(str(raw_splash), catalog)
+
+    return sfx_cues, bg_music, overlays, split_broll_path, top_splash_path
 
 
 def render_manifest(
@@ -211,10 +218,16 @@ def render_manifest(
         is_stream_copy = preset_cfg.get("video_codec") == "copy"
         orientation = str(preset_cfg.get("orientation", "horizontal"))
 
-        sfx_cues, bg_music, overlays, split_broll_path = _resolve_cut_assets(
+        sfx_cues, bg_music, overlays, split_broll_path, top_splash_path = _resolve_cut_assets(
             cut=cut,
             recipe_cfg=recipe_cfg,
             catalog=catalog,
+        )
+        seam_title = str(cut["seam_title"]) if cut.get("seam_title") else None
+        title_duration_sec = (
+            float(cut["title_duration_sec"])
+            if cut.get("title_duration_sec") is not None
+            else None
         )
 
         should_burn_subs = bool(
@@ -248,6 +261,9 @@ def render_manifest(
                 bg_music=bg_music,
                 overlays=overlays,
                 split_broll_path=split_broll_path,
+                top_splash_path=top_splash_path,
+                seam_title=seam_title,
+                title_duration_sec=title_duration_sec,
             )
 
             if dry_run:

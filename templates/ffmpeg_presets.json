@@ -1,5 +1,26 @@
 {
   "presets": {
+    "shorts_splash_35_65": {
+      "description": "[9:16 ERp0mkAaAxo] Topo 35% (1080x672) com Splash Art escurecida + título breve na divisória + Base 65% (1080x1248) gameplay sem HUD.",
+      "orientation": "vertical",
+      "layout": "splash_35_65",
+      "video_codec": "h264_nvenc",
+      "preset_speed": "p7",
+      "tune": "hq",
+      "rate_control": "vbr",
+      "cq": 16,
+      "multipass": "fullres",
+      "spatial_aq": true,
+      "temporal_aq": true,
+      "pixel_format": "yuv420p",
+      "audio_codec": "aac",
+      "audio_bitrate": "256k",
+      "audio_sample_rate": 48000,
+      "video_filters": [],
+      "audio_filters": [
+        "loudnorm=I=-14:LRA=7:TP=-1.5"
+      ]
+    },
     "shorts_vertical_9_16": {
       "description": "[9:16] Crop central (1080x1920) focado na mira/personagem, qualidade máxima NVENC (CQ 16) e áudio 48kHz normalizado.",
       "orientation": "vertical",
