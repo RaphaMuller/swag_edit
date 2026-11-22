@@ -1,4 +1,4 @@
-"""FFmpeg clip renderer with NVENC-to-CPU fallback, .ass subtitles, and post-render validation."""
+"""FFmpeg clip renderer with NVENC fallback, recipes, SFX/music/overlays, .ass subtitles, and validation."""
 
 from __future__ import annotations
 
@@ -7,9 +7,24 @@ import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from src.audio_intel.extractor import resolve_ffmpeg_binary
-from src.clip_maker.builder import DEFAULT_PRESETS_PATH, build_ffmpeg_command, load_presets
+from src.clip_maker.assets import (
+    DEFAULT_CATALOG_PATH,
+    DEFAULT_RECIPES_PATH,
+    load_catalog,
+    load_recipes,
+    resolve_asset_path,
+)
+from src.clip_maker.builder import (
+    DEFAULT_PRESETS_PATH,
+    BgMusicTrack,
+    OverlayCue,
+    SfxCue,
+    build_ffmpeg_command,
+    load_presets,
+)
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.subtitles import generate_ass_subtitle
 
@@ -82,33 +97,81 @@ def validate_output_clip(
     return True, size_bytes, actual_duration, ""
 
 
+def _resolve_cut_assets(
+    cut: dict[str, Any],
+    recipe_cfg: dict[str, Any] | None,
+    catalog: dict[str, dict[str, Any]],
+) -> tuple[list[SfxCue], BgMusicTrack | None, list[OverlayCue], Path | None]:
+    raw_sfx = list(recipe_cfg.get("default_sfx_cues", [])) if recipe_cfg else []
+    raw_sfx.extend(cut.get("sfx_cues", []))
+
+    sfx_cues: list[SfxCue] = []
+    for item in raw_sfx:
+        asset_path, meta = resolve_asset_path(str(item["asset"]), catalog)
+        sfx_cues.append(
+            SfxCue(
+                path=asset_path,
+                at_sec=float(item.get("at_sec", 0.0)),
+                volume_db=float(item.get("volume_db", meta.get("default_volume_db", -8.0))),
+            )
+        )
+
+    bg_music: BgMusicTrack | None = None
+    raw_bg = cut.get("bg_music")
+    if isinstance(raw_bg, dict) and raw_bg.get("asset"):
+        bg_path, meta = resolve_asset_path(str(raw_bg["asset"]), catalog)
+        default_vol = (
+            recipe_cfg.get("default_bg_music_volume_db", -26.0) if recipe_cfg else -26.0
+        )
+        bg_music = BgMusicTrack(
+            path=bg_path,
+            volume_db=float(raw_bg.get("volume_db", meta.get("default_volume_db", default_vol))),
+        )
+
+    overlays: list[OverlayCue] = []
+    for item in cut.get("overlays", []):
+        ov_path, _meta = resolve_asset_path(str(item["asset"]), catalog)
+        overlays.append(
+            OverlayCue(
+                path=ov_path,
+                at_sec=float(item.get("at_sec", 0.0)),
+                duration_sec=float(item["duration_sec"]) if item.get("duration_sec") else None,
+                chroma_key=str(item["chroma_key"]) if item.get("chroma_key") else None,
+                position=str(item.get("position", "bottom_center")),
+                scale_width=int(item.get("scale_width", 480)),
+            )
+        )
+
+    split_broll_path: Path | None = None
+    raw_broll = cut.get("split_broll")
+    if raw_broll:
+        split_broll_path, _meta = resolve_asset_path(str(raw_broll), catalog)
+
+    return sfx_cues, bg_music, overlays, split_broll_path
+
+
 def render_manifest(
     manifest_path: Path,
     presets_path: Path = DEFAULT_PRESETS_PATH,
+    recipes_path: Path = DEFAULT_RECIPES_PATH,
+    catalog_path: Path = DEFAULT_CATALOG_PATH,
     output_dir: Path = Path("data/output"),
     cache_dir: Path = Path("data/cache"),
     preset_override: str | None = None,
+    recipe_override: str | None = None,
     dry_run: bool = False,
     compile_output: bool = False,
 ) -> tuple[list[RenderReport], Path | None]:
-    """Render all cuts defined in a validated cut_manifest.json.
-
-    Returns (reports, compiled_video_path_or_none).
-    """
+    """Render all cuts defined in a validated cut_manifest.json."""
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     source_video = Path(manifest["source_video_path"])
     if not source_video.is_file():
         raise FileNotFoundError(f"Source video not found: {source_video}")
 
     presets = load_presets(presets_path)
-    preset_name = preset_override or manifest.get("preset_selected", "youtube_highlight_16_9")
-    if preset_name not in presets:
-        available = ", ".join(sorted(presets.keys()))
-        raise ValueError(f"Unknown preset '{preset_name}'. Available: {available}")
+    recipes = load_recipes(recipes_path) if Path(recipes_path).is_file() else {}
+    catalog = load_catalog(catalog_path)
 
-    preset_cfg = presets[preset_name]
-    is_stream_copy = preset_cfg.get("video_codec") == "copy"
-    orientation = str(preset_cfg.get("orientation", "horizontal"))
     ffmpeg_bin = resolve_ffmpeg_binary()
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -116,6 +179,7 @@ def render_manifest(
 
     reports: list[RenderReport] = []
     valid_clip_paths: list[Path] = []
+    last_preset_name = preset_override or manifest.get("preset_selected", "youtube_highlight_16_9")
 
     for cut in manifest.get("cuts", []):
         clip_id = str(cut["clip_id"])
@@ -125,10 +189,41 @@ def render_manifest(
         target_filename = str(cut["target_filename"])
         output_path = output_dir / target_filename
 
+        recipe_name = recipe_override or cut.get("recipe") or manifest.get("recipe_selected")
+        recipe_cfg: dict[str, Any] | None = None
+        if recipe_name:
+            if recipe_name not in recipes:
+                available = ", ".join(sorted(recipes.keys()))
+                raise ValueError(f"Unknown recipe '{recipe_name}'. Available: {available}")
+            recipe_cfg = recipes[recipe_name]
+
+        preset_name = (
+            preset_override
+            or (recipe_cfg.get("base_preset") if recipe_cfg else None)
+            or manifest.get("preset_selected", "youtube_highlight_16_9")
+        )
+        if preset_name not in presets:
+            available = ", ".join(sorted(presets.keys()))
+            raise ValueError(f"Unknown preset '{preset_name}'. Available: {available}")
+        last_preset_name = preset_name
+
+        preset_cfg = presets[preset_name]
+        is_stream_copy = preset_cfg.get("video_codec") == "copy"
+        orientation = str(preset_cfg.get("orientation", "horizontal"))
+
+        sfx_cues, bg_music, overlays, split_broll_path = _resolve_cut_assets(
+            cut=cut,
+            recipe_cfg=recipe_cfg,
+            catalog=catalog,
+        )
+
+        should_burn_subs = bool(
+            cut.get("burn_subtitles", recipe_cfg.get("burn_subtitles", False) if recipe_cfg else False)
+        )
         subtitle_path: Path | None = None
         if (
             not is_stream_copy
-            and cut.get("burn_subtitles")
+            and should_burn_subs
             and str(cut.get("dialogue_highlight", "")).strip()
         ):
             subtitle_path = generate_ass_subtitle(
@@ -149,6 +244,10 @@ def render_manifest(
                 preset_cfg=preset_cfg,
                 use_cpu_fallback=False,
                 subtitle_path=subtitle_path,
+                sfx_cues=sfx_cues,
+                bg_music=bg_music,
+                overlays=overlays,
+                split_broll_path=split_broll_path,
             )
 
             if dry_run:
@@ -182,6 +281,10 @@ def render_manifest(
                     preset_cfg=preset_cfg,
                     use_cpu_fallback=True,
                     subtitle_path=subtitle_path,
+                    sfx_cues=sfx_cues,
+                    bg_music=bg_music,
+                    overlays=overlays,
+                    split_broll_path=split_broll_path,
                 )
                 result = subprocess.run(fallback_cmd, capture_output=True, text=True, check=False)
 
@@ -230,7 +333,7 @@ def render_manifest(
     compiled_path: Path | None = None
     if compile_output and not dry_run and len(valid_clip_paths) >= 2:
         match_id = str(manifest.get("match_id", Path(manifest_path).stem))
-        compiled_target = output_dir / f"{match_id}_{preset_name}_compiled.mp4"
+        compiled_target = output_dir / f"{match_id}_{last_preset_name}_compiled.mp4"
         compiled_path = compile_clips(
             clip_paths=valid_clip_paths,
             output_path=compiled_target,

@@ -19,8 +19,17 @@ swag_edit/
 │       │   └── SKILL.md                            # Protocolo de análise de áudio e Whisper
 │       ├── swag-curator/
 │       │   └── SKILL.md                            # Protocolo de curadoria e regras de corte
-│       └── swag-clip-maker/
-│           └── SKILL.md                            # Protocolo de montagem e presets FFmpeg
+│       ├── swag-clip-maker/
+│       │   └── SKILL.md                            # Protocolo de montagem e presets FFmpeg
+│       └── swag-edit-director/
+│           └── SKILL.md                            # Direção criativa: catálogo de assets, SFX, música e receitas
+│
+├── assets/
+│   ├── catalog.json                                # Inventário semântico dos assets locais
+│   ├── sfx/                                        # Efeitos sonoros curtos (.wav/.mp3)
+│   ├── music/                                      # Trilhas de fundo leves (.mp3/.wav)
+│   ├── overlays/                                   # Memes green-screen (.mp4) e overlays (.png)
+│   └── broll/                                      # Vídeos de apoio para split-screen 9:16 (.mp4)
 │
 ├── data/
 │   ├── cache/                                      # Áudios temporários (.wav mono) e dados voláteis
@@ -28,7 +37,8 @@ swag_edit/
 │   └── output/                                     # Clipes finais renderizados (.mp4)
 │
 ├── templates/
-│   └── ffmpeg_presets.json                         # Presets de renderização (Shorts, 16:9, Lossless)
+│   ├── ffmpeg_presets.json                         # Presets técnicos (9:16 Shorts, 16:9 Desktop, Lossless)
+│   └── edit_recipes.json                           # Receitas criativas (banter podcast, action hype, split-screen)
 │
 ├── pyproject.toml                                  # Configuração Python 3.12 e dependências (uv)
 ├── src/
@@ -36,15 +46,16 @@ swag_edit/
 │   │   ├── __init__.py                             # Exports públicos do pacote audio_intel
 │   │   ├── extractor.py                            # Extração read-only de WAV 16kHz mono via FFmpeg
 │   │   ├── analyzer.py                             # Análise de RMS dBFS, picos, tensão e silêncio abrupto
-│   │   ├── transcriber.py                          # Transcrição local faster-whisper e alinhamento
+│   │   ├── transcriber.py                          # Transcrição local faster-whisper e dialogue_blocks
 │   │   └── cli.py                                  # Entrada CLI que gera *_telemetry.json
 │   └── clip_maker/
 │       ├── __init__.py                             # Exports públicos do pacote clip_maker
-│       ├── builder.py                              # Montagem determinística de comandos FFmpeg (vf, filter_complex, ass)
+│       ├── assets.py                               # Catálogo de assets, auto-scan, receitas e starter SFX
+│       ├── builder.py                              # Montagem FFmpeg multi-input (SFX, música, overlay, split, ass)
 │       ├── subtitles.py                            # Gerador de legendas .ass para Shorts (9:16) e Desktop (16:9)
 │       ├── compiler.py                             # Concatenação lossless de clipes em vídeo único
-│       ├── renderer.py                             # Execução NVENC/fallback, legendas e checklist pós-render
-│       └── cli.py                                  # Entrada CLI (--preset, --compile, --list-presets, --dry-run)
+│       ├── renderer.py                             # Execução NVENC/fallback, receitas e checklist pós-render
+│       └── cli.py                                  # Entrada CLI (--preset, --recipe, --compile, --scan-assets)
 │
 └── tests/
     ├── test_analyzer.py                            # Testes unitários com áudio sintético

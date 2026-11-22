@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.clip_maker.builder import build_ffmpeg_command, load_presets
+from src.clip_maker.assets import generate_starter_sfx, load_recipes, scan_assets_into_catalog
+from src.clip_maker.builder import (
+    BgMusicTrack,
+    OverlayCue,
+    SfxCue,
+    build_ffmpeg_command,
+    load_presets,
+)
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.renderer import parse_duration_from_ffmpeg_stderr, validate_output_clip
 from src.clip_maker.subtitles import generate_ass_subtitle
@@ -171,3 +178,54 @@ def test_compile_clips_raises_on_empty_input(tmp_path: Path) -> None:
         assert "No valid rendered clips" in str(exc)
     else:
         raise AssertionError("Expected ValueError for empty clip list")
+
+
+def test_build_multi_input_sfx_music_overlay_and_split_broll(tmp_path: Path) -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=tmp_path / "full_edit.mp4",
+        timestamp_start=100.0,
+        timestamp_end=120.0,
+        preset_name="shorts_vertical_9_16",
+        preset_cfg=presets["shorts_vertical_9_16"],
+        sfx_cues=[SfxCue(path=Path("assets/sfx/boom.wav"), at_sec=5.5, volume_db=-6.0)],
+        bg_music=BgMusicTrack(path=Path("assets/music/lofi.mp3"), volume_db=-26.0),
+        overlays=[
+            OverlayCue(
+                path=Path("assets/overlays/meme.mp4"),
+                at_sec=5.0,
+                duration_sec=2.5,
+                chroma_key="0x00ff00",
+                position="bottom_center",
+                scale_width=480,
+            )
+        ],
+        split_broll_path=Path("assets/broll/parkour.mp4"),
+    )
+
+    fc = cmd[cmd.index("-filter_complex") + 1]
+    assert "vstack=inputs=2[vcurr]" in fc
+    assert "colorkey=0x00ff00:0.25:0.1" in fc
+    assert "adelay=5500|5500,volume=-6.0dB" in fc
+    assert "volume=-26.0dB,atrim=0:20.000" in fc
+    assert "amix=inputs=3:duration=first:dropout_transition=0:normalize=0[aout]" in fc
+
+
+def test_starter_sfx_generation_and_catalog_scan(tmp_path: Path) -> None:
+    sfx_dir = tmp_path / "assets" / "sfx"
+    created = generate_starter_sfx(sfx_dir=sfx_dir)
+    assert len(created) == 4
+    assert all(p.is_file() and p.stat().st_size > 1000 for p in created)
+
+    catalog = scan_assets_into_catalog(
+        assets_root=tmp_path / "assets",
+        catalog_path=tmp_path / "assets" / "catalog.json",
+    )
+    assert "sfx_pop" in catalog
+    assert "sfx_boom" in catalog
+
+    recipes = load_recipes(Path("templates/edit_recipes.json"))
+    assert "shorts_banter_podcast" in recipes
+    assert "shorts_split_retention" in recipes

@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "assets": {
+    "sfx_pop": {
+      "type": "sfx",
+      "path": "assets/sfx/pop.wav",
+      "mood": "light_transition",
+      "trigger": "mudanca_de_assunto_ou_entrada_de_legenda",
+      "default_volume_db": -8.0,
+      "description": "Pop curto e limpo para entrada de texto, piada leve ou troca de tópico."
+    },
+    "sfx_whoosh": {
+      "type": "sfx",
+      "path": "assets/sfx/whoosh.wav",
+      "mood": "transition",
+      "trigger": "inicio_de_corte_ou_transicao",
+      "default_volume_db": -10.0,
+      "description": "Whoosh suave de transição entre clipes ou entrada de jogada."
+    },
+    "sfx_boom": {
+      "type": "sfx",
+      "path": "assets/sfx/boom.wav",
+      "mood": "impact_comedy",
+      "trigger": "punchline_erro_engracado_ou_pico_vocal",
+      "default_volume_db": -6.0,
+      "description": "Sub-bass boom estilo meme para destacar erro engraçado, susto ou punchline."
+    },
+    "sfx_alert_beep": {
+      "type": "sfx",
+      "path": "assets/sfx/alert_beep.wav",
+      "mood": "callout_warning",
+      "trigger": "call_de_engage_ou_alerta",
+      "default_volume_db": -10.0,
+      "description": "Sinal curto para destacar uma call importante antes da luta."
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "recipes": {
+    "shorts_banter_podcast": {
+      "description": "[9:16 Resenha] Gameplay inteira sobre fundo desfocado, legendas .ass ativas, SFX pop na abertura e trilha leve se configurada.",
+      "base_preset": "shorts_blur_bg_9_16",
+      "burn_subtitles": true,
+      "default_bg_music_volume_db": -26.0,
+      "default_sfx_cues": [
+        {
+          "asset": "sfx_pop",
+          "at_sec": 0.25,
+          "volume_db": -10.0
+        }
+      ]
+    },
+    "shorts_action_hype": {
+      "description": "[9:16 Ação/Teamfight] Crop central ou zoom com legendas .ass e SFX boom no momento de impacto.",
+      "base_preset": "shorts_zoom_action_9_16",
+      "burn_subtitles": true,
+      "default_sfx_cues": [
+        {
+          "asset": "sfx_whoosh",
+          "at_sec": 0.1,
+          "volume_db": -12.0
+        }
+      ]
+    },
+    "shorts_split_retention": {
+      "description": "[9:16 Split-Screen] Gameplay 16:9 na metade superior (1080x960) + vídeo b-roll na metade inferior (1080x960) + legendas no centro.",
+      "base_preset": "shorts_vertical_9_16",
+      "split_screen": true,
+      "burn_subtitles": true,
+      "default_sfx_cues": [
+        {
+          "asset": "sfx_pop",
+          "at_sec": 0.2,
+          "volume_db": -10.0
+        }
+      ]
+    },
+    "youtube_montage_clean": {
+      "description": "[16:9 Desktop] Qualidade máxima NVENC CQ 16 com fade suave e whoosh discreto na entrada de cada cena.",
+      "base_preset": "clip_with_fade",
+      "burn_subtitles": false,
+      "default_sfx_cues": [
+        {
+          "asset": "sfx_whoosh",
+          "at_sec": 0.05,
+          "volume_db": -14.0
+        }
+      ]
+    }
+  }
+}
