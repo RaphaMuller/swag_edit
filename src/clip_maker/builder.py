@@ -119,10 +119,10 @@ def build_ffmpeg_command(
         "-y",
         "-ss",
         f"{timestamp_start:.3f}",
-        "-i",
-        str(source_video),
         "-t",
         f"{duration:.3f}",
+        "-i",
+        str(source_video),
     ]
 
     video_codec = str(preset_cfg.get("video_codec", "copy"))
@@ -302,18 +302,15 @@ def build_ffmpeg_command(
                 mix_inputs = ["[a0]"]
 
             if bg_music_idx is not None and bg_music is not None:
-                music_end = (
-                    min(duration, bg_music.cut_at_sec)
-                    if bg_music.cut_at_sec is not None and bg_music.cut_at_sec > 0
-                    else duration
-                )
                 bg_chain = [
                     f"volume={bg_music.volume_db}dB",
-                    f"atrim=0:{music_end:.3f}",
+                    f"atrim=0:{duration:.3f}",
                     "asetpts=PTS-STARTPTS",
                 ]
                 if bg_music.fade_in_sec > 0:
                     bg_chain.append(f"afade=t=in:st=0:d={bg_music.fade_in_sec:.3f}")
+                if bg_music.cut_at_sec is not None and 0 < bg_music.cut_at_sec < duration:
+                    bg_chain.append(f"volume=0:enable='gt(t,{bg_music.cut_at_sec:.3f})'")
                 if use_ducking:
                     graph_parts.append(f"[{bg_music_idx}:a]{','.join(bg_chain)}[abg_raw]")
                     graph_parts.append(
@@ -396,5 +393,5 @@ def build_ffmpeg_command(
     if audio_sample_rate:
         cmd.extend(["-ar", str(audio_sample_rate)])
 
-    cmd.extend(["-shortest", "-movflags", "+faststart", str(output_path)])
+    cmd.extend(["-t", f"{duration:.3f}", "-movflags", "+faststart", str(output_path)])
     return cmd

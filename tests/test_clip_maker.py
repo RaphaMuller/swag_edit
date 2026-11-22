@@ -30,8 +30,16 @@ def test_build_youtube_highlight_command_uses_nvenc_and_loudnorm() -> None:
         preset_cfg=presets["youtube_highlight_16_9"],
     )
 
-    assert cmd[:6] == ["ffmpeg", "-y", "-ss", "119.000", "-i", str(Path("D:/OBS/match.mp4"))]
-    assert "-t" in cmd and cmd[cmd.index("-t") + 1] == "11.500"
+    assert cmd[:8] == [
+        "ffmpeg",
+        "-y",
+        "-ss",
+        "119.000",
+        "-t",
+        "11.500",
+        "-i",
+        str(Path("D:/OBS/match.mp4")),
+    ]
     assert "h264_nvenc" in cmd
     assert "-rc" in cmd and cmd[cmd.index("-rc") + 1] == "vbr"
     assert "-cq" in cmd and cmd[cmd.index("-cq") + 1] == "16"
@@ -260,7 +268,7 @@ def test_build_shorts_splash_35_65_with_welcome_title_and_3act_music(tmp_path: P
     assert "crop=iw:ih*0.86:0:0" in fc
     assert "drawtext=font=Arial:text='Era pra Comer o Ryze'" in fc
     assert "enable='between(t,0,4.50)'" in fc
-    assert "atrim=0:24.500,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=3.000[abg]" in fc
+    assert "atrim=0:44.500,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=3.000,volume=0:enable='gt(t,24.500)'[abg]" in fc
     assert "adelay=24500|24500,volume=-6.0dB" in fc
 
 
