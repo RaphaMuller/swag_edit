@@ -7,8 +7,12 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 
-from src.audio_intel.analyzer import AnalysisConfig, analyze_audio
-from src.audio_intel.transcriber import TranscriptSegment, align_transcriptions
+from src.audio_intel.analyzer import AnalysisConfig, AudioEvent, analyze_audio
+from src.audio_intel.transcriber import (
+    TranscriptSegment,
+    align_transcriptions,
+    build_dialogue_blocks,
+)
 
 SAMPLE_RATE = 16000
 
@@ -98,3 +102,28 @@ def test_aligns_transcript_and_upgrades_laughter(tmp_path: Path) -> None:
         "transcription",
         "abrupt_silence",
     }
+
+
+def test_build_dialogue_blocks_separates_banter_from_peaks() -> None:
+    segments = [
+        TranscriptSegment(start=10.0, end=14.0, text="ei mano lembra daquela vez"),
+        TranscriptSegment(start=15.0, end=19.0, text="que a gente perdeu o dragao"),
+        TranscriptSegment(start=50.0, end=54.0, text="vai entra agora mata o Ryze"),
+    ]
+    events = [
+        AudioEvent(
+            id="evt_001",
+            timestamp_start=51.0,
+            timestamp_end=55.0,
+            peak_rms_db=-8.0,
+            classification="shout_reaction",
+        )
+    ]
+
+    blocks = build_dialogue_blocks(segments, events=events, pause_gap_sec=3.0)
+
+    assert len(blocks) == 2
+    assert blocks[0].has_peak_event is False
+    assert "dragao" in blocks[0].text
+    assert blocks[1].has_peak_event is True
+    assert "Ryze" in blocks[1].text

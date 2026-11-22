@@ -14,12 +14,17 @@ Transformar o `telemetry.json` em um plano determinístico de corte (`cut_manife
 
 ## 🧠 Heurísticas de Curadoria
 
-### 1. Margens de Segurança de Corte (Pre-Roll & Post-Roll)
-* **Pre-Roll (Antes da Ação):**
-  * Para reações de susto ou kill súbito: Iniciar o corte **3 a 5 segundos antes** do pico sonoro para mostrar a aproximação e o posicionamento do jogador.
-  * Para narrativas táticas: Iniciar no momento em que a conversa de planejamento começa.
-* **Post-Roll (Depois da Ação):**
-  * Manter o corte por **2 a 4 segundos após** a fala ou risada cessar para capturar a reação final e o silêncio de alívio.
+### 1. Margens de Segurança de Corte por Gênero e Tipo (Pre-Roll & Post-Roll)
+* **MOBA / Teamfight (`gameplay_action` — ex: LoL, Dota):**
+  * **Pre-Roll:** **10 a 15 segundos antes** do pico vocal (ou ancorado no início da call de engage em `dialogue_blocks`), pois a reação vocal acontece no clímax/fim da luta.
+  * **Post-Roll:** **3 a 5 segundos após** a fala cessar para fechar o resultado da fight.
+* **FPS / Kill Rápido (`gameplay_action` — ex: CS2, Valorant):**
+  * **Pre-Roll:** **4 a 6 segundos antes** do pico sonoro para mostrar a abertura de pixel.
+  * **Post-Roll:** **2 a 4 segundos após** a eliminação/reação.
+* **Resenha / Bate-papo do Grupo (`group_banter`):**
+  * Usar `dialogue_blocks` (especialmente com `has_peak_event: false`) para capturar piadas, histórias e papos engraçados em volume normal.
+  * **Pre-Roll:** **1.5 segundos antes** da 1ª frase do assunto/piada.
+  * **Post-Roll:** **2.5 segundos após** a punchline ou risada final.
 
 ### 2. Fusão de Eventos Próximos (Anti-Fragmentation)
 * Se `evento[N+1].start - evento[N].end < 5.0 segundos`:
@@ -47,6 +52,7 @@ O arquivo deve ser gerado em `data/telemetry/<match_id>_manifest.json`:
   "cuts": [
     {
       "clip_id": "clip_01_defuse_clutch",
+      "category": "gameplay_action",
       "timestamp_start": 308.0,
       "timestamp_end": 332.0,
       "duration": 24.0,

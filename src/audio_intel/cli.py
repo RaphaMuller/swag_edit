@@ -9,7 +9,12 @@ from pathlib import Path
 
 from src.audio_intel.analyzer import AnalysisConfig, analyze_audio
 from src.audio_intel.extractor import extract_audio
-from src.audio_intel.transcriber import align_transcriptions, transcribe_audio
+from src.audio_intel.transcriber import (
+    DialogueBlock,
+    align_transcriptions,
+    build_dialogue_blocks,
+    transcribe_audio,
+)
 
 
 def _sanitize_match_id(raw_name: str) -> str:
@@ -94,10 +99,11 @@ def run_pipeline(args: argparse.Namespace) -> Path:
         audio_track=args.audio_track,
     )
 
+    dialogue_blocks: list[DialogueBlock] = []
     try:
         duration_seconds, events = analyze_audio(wav_path, config=AnalysisConfig())
 
-        if not args.skip_transcription and events:
+        if not args.skip_transcription:
             segments = transcribe_audio(
                 wav_path=wav_path,
                 model_size=args.model,
@@ -105,6 +111,7 @@ def run_pipeline(args: argparse.Namespace) -> Path:
                 language=args.language,
             )
             align_transcriptions(events, segments)
+            dialogue_blocks = build_dialogue_blocks(segments, events=events)
     finally:
         if not args.keep_cache and wav_path.exists():
             wav_path.unlink()
@@ -115,6 +122,7 @@ def run_pipeline(args: argparse.Namespace) -> Path:
         "duration_seconds": duration_seconds,
         "audio_track_used": used_track,
         "events": [event.to_dict() for event in events],
+        "dialogue_blocks": [block.to_dict() for block in dialogue_blocks],
     }
 
     output_json.parent.mkdir(parents=True, exist_ok=True)

@@ -108,6 +108,16 @@ Gerado pela skill `swag-audio-intel`:
       "transcription": "texto falado aqui",
       "abrupt_silence": false
     }
+  ],
+  "dialogue_blocks": [
+    {
+      "id": "dlg_001",
+      "timestamp_start": 10.0,
+      "timestamp_end": 28.5,
+      "duration": 18.5,
+      "has_peak_event": false,
+      "text": "conversa contínua do grupo em volume normal"
+    }
   ]
 }
 ```

@@ -55,6 +55,27 @@ class TranscriptSegment:
     words: tuple[WordTiming, ...] = ()
 
 
+@dataclass
+class DialogueBlock:
+    """Continuous conversation block grouped by natural pauses, capturing banter even at normal volume."""
+
+    id: str
+    timestamp_start: float
+    timestamp_end: float
+    text: str
+    has_peak_event: bool = False
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "timestamp_start": round(self.timestamp_start, 2),
+            "timestamp_end": round(self.timestamp_end, 2),
+            "duration": round(self.timestamp_end - self.timestamp_start, 2),
+            "has_peak_event": self.has_peak_event,
+            "text": self.text,
+        }
+
+
 def resolve_whisper_runtime(
     device: str = "auto",
     model_size: str | None = None,
@@ -145,3 +166,55 @@ def align_transcriptions(
             event.classification = "laughter"
 
     return events
+
+
+def build_dialogue_blocks(
+    segments: list[TranscriptSegment],
+    events: list[AudioEvent] | None = None,
+    pause_gap_sec: float = 3.0,
+    max_block_sec: float = 45.0,
+) -> list[DialogueBlock]:
+    """Group full transcript segments into conversational blocks separated by pauses > pause_gap_sec.
+
+    Flags blocks that overlap detected peak AudioEvents so pure group banter (has_peak_event=False)
+    is clearly separated from loud gameplay action.
+    """
+    if not segments:
+        return []
+
+    events = events or []
+    blocks: list[DialogueBlock] = []
+
+    curr_start = segments[0].start
+    curr_end = segments[0].end
+    curr_texts = [segments[0].text]
+
+    def _flush() -> None:
+        has_peak = any(
+            evt.timestamp_end >= curr_start and evt.timestamp_start <= curr_end
+            for evt in events
+        )
+        blocks.append(
+            DialogueBlock(
+                id=f"dlg_{len(blocks) + 1:03d}",
+                timestamp_start=curr_start,
+                timestamp_end=curr_end,
+                text=" ".join(curr_texts).strip(),
+                has_peak_event=has_peak,
+            )
+        )
+
+    for seg in segments[1:]:
+        gap = seg.start - curr_end
+        projected_duration = seg.end - curr_start
+        if gap <= pause_gap_sec and projected_duration <= max_block_sec:
+            curr_end = max(curr_end, seg.end)
+            curr_texts.append(seg.text)
+        else:
+            _flush()
+            curr_start = seg.start
+            curr_end = seg.end
+            curr_texts = [seg.text]
+
+    _flush()
+    return blocks
