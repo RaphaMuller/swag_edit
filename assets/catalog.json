@@ -261,6 +261,231 @@
       "trigger": "buildup_outplay_aura_comemoracao",
       "default_volume_db": -22.0,
       "description": "Asset (music/outplay_hype): montagem-ritmo-astral"
+    },
+    "overlays_bruh_green_screen": {
+      "type": "overlays",
+      "category": "falha_comedia",
+      "path": "assets/overlays/falha_comedia/bruh_green_screen.mp4",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (overlays/falha_comedia): bruh_green_screen"
+    },
+    "overlays_cj_ah_shit_here_we_go_again": {
+      "type": "overlays",
+      "category": "falha_comedia",
+      "path": "assets/overlays/falha_comedia/cj_ah_shit_here_we_go_again.mp4",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (overlays/falha_comedia): cj_ah_shit_here_we_go_again"
+    },
+    "overlays_dark_souls_you_died": {
+      "type": "overlays",
+      "category": "falha_comedia",
+      "path": "assets/overlays/falha_comedia/dark_souls_you_died.mp4",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (overlays/falha_comedia): dark_souls_you_died"
+    },
+    "overlays_gta5_se_fodeu": {
+      "type": "overlays",
+      "category": "falha_comedia",
+      "path": "assets/overlays/falha_comedia/gta5_se_fodeu.mp4",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (overlays/falha_comedia): gta5_se_fodeu"
+    },
+    "overlays_well_be_right_back": {
+      "type": "overlays",
+      "category": "falha_comedia",
+      "path": "assets/overlays/falha_comedia/well_be_right_back.mp4",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (overlays/falha_comedia): well_be_right_back"
+    },
+    "overlays_windows_xp_error": {
+      "type": "overlays",
+      "category": "falha_comedia",
+      "path": "assets/overlays/falha_comedia/windows_xp_error.mp4",
+      "mood": "fail_comedy",
+      "trigger": "fake_outplay_erro_feio_ult_perdida_morte_besta",
+      "default_volume_db": -6.0,
+      "description": "Asset (overlays/falha_comedia): windows_xp_error"
+    },
+    "overlays_anime_speed_action_lines": {
+      "type": "overlays",
+      "category": "outplay_hit",
+      "path": "assets/overlays/outplay_hit/anime_speed_action_lines.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/outplay_hit): anime_speed_action_lines"
+    },
+    "overlays_explosion_short": {
+      "type": "overlays",
+      "category": "outplay_hit",
+      "path": "assets/overlays/outplay_hit/explosion_short.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/outplay_hit): explosion_short"
+    },
+    "overlays_gta_mission_passed": {
+      "type": "overlays",
+      "category": "outplay_hit",
+      "path": "assets/overlays/outplay_hit/gta_mission_passed.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/outplay_hit): gta_mission_passed"
+    },
+    "overlays_saitama_ok": {
+      "type": "overlays",
+      "category": "outplay_hit",
+      "path": "assets/overlays/outplay_hit/saitama_ok.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/outplay_hit): saitama_ok"
+    },
+    "overlays_street_fighter_ko": {
+      "type": "overlays",
+      "category": "outplay_hit",
+      "path": "assets/overlays/outplay_hit/street_fighter_ko.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/outplay_hit): street_fighter_ko"
+    },
+    "overlays_za_warudo_time_stop": {
+      "type": "overlays",
+      "category": "outplay_hit",
+      "path": "assets/overlays/outplay_hit/za_warudo_time_stop.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/outplay_hit): za_warudo_time_stop"
+    },
+    "overlays_confused_john_travolta": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/confused_john_travolta.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): confused_john_travolta"
+    },
+    "overlays_confused_nick_young": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/confused_nick_young.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): confused_nick_young"
+    },
+    "overlays_john_cena_are_you_sure": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/john_cena_are_you_sure.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): john_cena_are_you_sure"
+    },
+    "overlays_maguila_faleceu": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/maguila_faleceu.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): maguila_faleceu"
+    },
+    "overlays_poladoful_vou_dar_o_fora": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/poladoful_vou_dar_o_fora.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): poladoful_vou_dar_o_fora"
+    },
+    "overlays_sumiu_tela_verde": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/sumiu_tela_verde.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): sumiu_tela_verde"
+    },
+    "overlays_why_are_you_running": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/why_are_you_running.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): why_are_you_running"
+    },
+    "overlays_willem_dafoe_looking_up": {
+      "type": "overlays",
+      "category": "reacao_meme",
+      "path": "assets/overlays/reacao_meme/willem_dafoe_looking_up.mp4",
+      "mood": "reaction_meme",
+      "trigger": "susto_grito_fala_suspeita_panico_risada",
+      "default_volume_db": -7.0,
+      "description": "Asset (overlays/reacao_meme): willem_dafoe_looking_up"
+    },
+    "overlays_cat_vibing_loop": {
+      "type": "overlays",
+      "category": "resenha",
+      "path": "assets/overlays/resenha/cat_vibing_loop.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/resenha): cat_vibing_loop"
+    },
+    "overlays_homer_e_mesmo_e": {
+      "type": "overlays",
+      "category": "resenha",
+      "path": "assets/overlays/resenha/homer_e_mesmo_e.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/resenha): homer_e_mesmo_e"
+    },
+    "overlays_joinha_galo_cego": {
+      "type": "overlays",
+      "category": "resenha",
+      "path": "assets/overlays/resenha/joinha_galo_cego.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/resenha): joinha_galo_cego"
+    },
+    "overlays_loading_green_screen": {
+      "type": "overlays",
+      "category": "resenha",
+      "path": "assets/overlays/resenha/loading_green_screen.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/resenha): loading_green_screen"
+    },
+    "overlays_nelson_simpsons_haha": {
+      "type": "overlays",
+      "category": "resenha",
+      "path": "assets/overlays/resenha/nelson_simpsons_haha.mp4",
+      "mood": "custom",
+      "trigger": "user_defined",
+      "default_volume_db": -8.0,
+      "description": "Asset (overlays/resenha): nelson_simpsons_haha"
     }
   }
 }
