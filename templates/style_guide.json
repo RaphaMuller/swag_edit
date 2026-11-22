@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "brand_fixed": {
-    "default_vertical_layout": "shorts_vertical_9_16",
+    "default_vertical_layout": "shorts_wide_focus_9_16",
     "title_font": "Arial",
     "title_size_vertical": 52,
     "title_color": "white",

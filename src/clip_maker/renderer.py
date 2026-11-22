@@ -28,7 +28,12 @@ from src.clip_maker.builder import (
 )
 from src.clip_maker.camera import CameraKeyframe, FxCue
 from src.clip_maker.compiler import compile_clips
-from src.clip_maker.subtitles import generate_ass_subtitle, generate_synced_ass_subtitle
+from src.clip_maker.subtitles import (
+    SubtitleCue,
+    generate_ass_subtitle,
+    generate_cued_ass_subtitle,
+    generate_synced_ass_subtitle,
+)
 
 DURATION_REGEX = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 MIN_CLIP_SIZE_BYTES = 100 * 1024
@@ -275,12 +280,31 @@ def render_manifest(
             for fx in cut.get("fx_cues", [])
         ]
 
+        raw_sub_cues = cut.get("subtitle_cues", [])
         should_burn_subs = bool(
-            cut.get("burn_subtitles", recipe_cfg.get("burn_subtitles", False) if recipe_cfg else False)
+            raw_sub_cues
+            or cut.get("burn_subtitles", recipe_cfg.get("burn_subtitles", False) if recipe_cfg else False)
         )
         subtitle_path: Path | None = None
         if not is_stream_copy and should_burn_subs:
-            if telemetry_words:
+            sticker_cues = []
+            if raw_sub_cues:
+                cues = [
+                    SubtitleCue(
+                        start_sec=float(c["start_sec"]),
+                        end_sec=float(c["end_sec"]),
+                        text=str(c["text"]),
+                        emotion=str(c["emotion"]) if c.get("emotion") else None,
+                    )
+                    for c in raw_sub_cues
+                ]
+                subtitle_path, sticker_cues = generate_cued_ass_subtitle(
+                    cues=cues,
+                    clip_duration=expected_duration,
+                    output_ass_path=cache_dir / f"{clip_id}.ass",
+                    orientation=orientation,
+                )
+            elif telemetry_words:
                 subtitle_path, sticker_cues = generate_synced_ass_subtitle(
                     words=telemetry_words,
                     clip_start=ts_start,
@@ -288,23 +312,6 @@ def render_manifest(
                     output_ass_path=cache_dir / f"{clip_id}.ass",
                     orientation=orientation,
                 )
-                # Attach up to 2 emotion stickers above subtitles when PNG assets exist
-                attached_stickers = 0
-                for cue in sticker_cues:
-                    if attached_stickers >= 2:
-                        break
-                    sticker_file = find_sticker_for_emotion(cue.emotion, catalog)
-                    if sticker_file is not None:
-                        overlays.append(
-                            OverlayCue(
-                                path=sticker_file,
-                                at_sec=cue.start_sec,
-                                duration_sec=max(0.5, cue.end_sec - cue.start_sec),
-                                position="above_subtitle",
-                                scale_width=170,
-                            )
-                        )
-                        attached_stickers += 1
             elif str(cut.get("dialogue_highlight", "")).strip():
                 subtitle_path = generate_ass_subtitle(
                     text=str(cut["dialogue_highlight"]),
@@ -312,6 +319,24 @@ def render_manifest(
                     output_ass_path=cache_dir / f"{clip_id}.ass",
                     orientation=orientation,
                 )
+
+            # Attach up to 2 emotion stickers above subtitles when PNG assets exist
+            attached_stickers = 0
+            for cue in sticker_cues:
+                if attached_stickers >= 2:
+                    break
+                sticker_file = find_sticker_for_emotion(cue.emotion, catalog)
+                if sticker_file is not None:
+                    overlays.append(
+                        OverlayCue(
+                            path=sticker_file,
+                            at_sec=cue.start_sec,
+                            duration_sec=max(0.5, cue.end_sec - cue.start_sec),
+                            position="above_subtitle",
+                            scale_width=170,
+                        )
+                    )
+                    attached_stickers += 1
 
         try:
             cmd = build_ffmpeg_command(

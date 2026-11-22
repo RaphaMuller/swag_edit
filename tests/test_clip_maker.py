@@ -16,8 +16,10 @@ from src.clip_maker.camera import CameraKeyframe, FxCue
 from src.clip_maker.compiler import compile_clips
 from src.clip_maker.renderer import parse_duration_from_ffmpeg_stderr, validate_output_clip
 from src.clip_maker.subtitles import (
+    SubtitleCue,
     classify_subtitle_emotion,
     generate_ass_subtitle,
+    generate_cued_ass_subtitle,
     generate_synced_ass_subtitle,
 )
 
@@ -344,3 +346,44 @@ def test_synced_ass_subtitles_emotion_styles_and_sticker_cues(tmp_path: Path) ->
     assert "ErroSusto,,0,0,0,," in content
     assert "Felicidade,,0,0,0,," in content
     assert [c.emotion for c in sticker_cues] == ["ErroSusto", "Felicidade"]
+
+
+def test_wide_focus_dynamic_zoom_and_climax_only_cued_subtitles(tmp_path: Path) -> None:
+    presets = load_presets(Path("templates/ffmpeg_presets.json"))
+    cmd = build_ffmpeg_command(
+        ffmpeg_bin="ffmpeg",
+        source_video=Path("D:/OBS/match.mp4"),
+        output_path=tmp_path / "wide_zoom.mp4",
+        timestamp_start=438.0,
+        timestamp_end=468.0,
+        preset_name="shorts_wide_focus_9_16",
+        preset_cfg=presets["shorts_wide_focus_9_16"],
+        camera_keyframes=[
+            CameraKeyframe(t=0.0, x=0.45, y=0.50, zoom=1.0),
+            CameraKeyframe(t=15.5, x=0.45, y=0.50, zoom=1.0),
+            CameraKeyframe(t=16.5, x=0.90, y=0.50, zoom=1.45),
+            CameraKeyframe(t=19.0, x=0.45, y=0.50, zoom=1.0),
+        ],
+    )
+    fc = cmd[cmd.index("-filter_complex") + 1]
+    assert "zoompan=z='" in fc
+    assert ":d=1:s=1080x1080:fps=60" in fc
+    assert "boxblur=24:6,eq=brightness=-0.30[vbg]" in fc
+
+    ass_path, cues = generate_cued_ass_subtitle(
+        cues=[
+            SubtitleCue(
+                start_sec=15.0,
+                end_sec=18.5,
+                text="Eu, eu, eu... Ah, mordi o errado!",
+                emotion="erro_susto",
+            )
+        ],
+        clip_duration=30.0,
+        output_ass_path=tmp_path / "climax.ass",
+        orientation="vertical",
+    )
+    content = ass_path.read_text(encoding="utf-8")
+    assert "EU, EU, EU... AH, MORDI O ERRADO!" in content
+    assert content.count("Dialogue: 0,") == 1
+    assert len(cues) == 1 and cues[0].emotion == "ErroSusto"

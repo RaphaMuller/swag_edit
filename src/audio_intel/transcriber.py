@@ -100,7 +100,7 @@ def resolve_whisper_runtime(
             resolved_device = "cpu"
 
     if resolved_device == "cuda":
-        return model_size or "small", "cuda", "float16"
+        return model_size or "large-v3-turbo", "cuda", "float16"
     return model_size or "base", "cpu", "int8"
 
 
@@ -109,8 +109,9 @@ def transcribe_audio(
     model_size: str | None = None,
     device: str = "auto",
     language: str | None = "pt",
+    min_word_probability: float = 0.55,
 ) -> list[TranscriptSegment]:
-    """Transcribe a WAV file locally using faster-whisper with word-level timestamps."""
+    """Transcribe a WAV file locally using faster-whisper with anti-hallucination filters."""
     _register_nvidia_dll_dirs()
     from faster_whisper import WhisperModel
 
@@ -132,26 +133,35 @@ def transcribe_audio(
         language=language,
         word_timestamps=True,
         vad_filter=True,
+        condition_on_previous_text=False,
+        no_speech_threshold=0.6,
+        log_prob_threshold=-0.8,
     )
 
-    return [
-        TranscriptSegment(
-            start=float(seg.start),
-            end=float(seg.end),
-            text=seg.text.strip(),
-            words=tuple(
-                WordTiming(
-                    start=float(w.start),
-                    end=float(w.end),
-                    word=w.word.strip(),
-                )
-                for w in (getattr(seg, "words", None) or [])
-                if getattr(w, "word", "").strip()
-            ),
+    results: list[TranscriptSegment] = []
+    for seg in segments_iter:
+        raw_words = getattr(seg, "words", None) or []
+        filtered_words = tuple(
+            WordTiming(
+                start=float(w.start),
+                end=float(w.end),
+                word=w.word.strip(),
+            )
+            for w in raw_words
+            if getattr(w, "word", "").strip()
+            and float(getattr(w, "probability", 1.0)) >= min_word_probability
         )
-        for seg in segments_iter
-        if seg.text.strip()
-    ]
+        text = " ".join(w.word for w in filtered_words).strip() if raw_words else seg.text.strip()
+        if text:
+            results.append(
+                TranscriptSegment(
+                    start=float(seg.start),
+                    end=float(seg.end),
+                    text=text,
+                    words=filtered_words,
+                )
+            )
+    return results
 
 
 def align_transcriptions(

@@ -30,6 +30,16 @@ class SubtitleStickerCue:
     end_sec: float
 
 
+@dataclass(frozen=True)
+class SubtitleCue:
+    """Explicit climax-only subtitle window (0% hallucination, clean during multi-voice Discord calls)."""
+
+    start_sec: float
+    end_sec: float
+    text: str
+    emotion: str | None = None
+
+
 def _format_ass_time(seconds: float) -> str:
     clamped = max(0.0, seconds)
     hours = int(clamped // 3600)
@@ -235,6 +245,45 @@ def generate_synced_ass_subtitle(
             lines.append(
                 f"Dialogue: 0,{_format_ass_time(chunk_start)},{_format_ass_time(chunk_end)},"
                 f"{style},,0,0,0,,{anim}{escaped}"
+            )
+
+    output_ass_path = Path(output_ass_path)
+    output_ass_path.parent.mkdir(parents=True, exist_ok=True)
+    output_ass_path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
+    return output_ass_path, sticker_cues
+
+
+def generate_cued_ass_subtitle(
+    cues: list[SubtitleCue],
+    clip_duration: float,
+    output_ass_path: Path,
+    orientation: str = "vertical",
+) -> tuple[Path, list[SubtitleStickerCue]]:
+    """Generate climax-only .ass subtitles strictly at curated timestamps (zero chatter clutter)."""
+    header = _build_ass_header(orientation)
+    lines: list[str] = []
+    sticker_cues: list[SubtitleStickerCue] = []
+
+    for cue in cues:
+        text = cue.text.strip()
+        if not text:
+            continue
+        start = max(0.0, cue.start_sec)
+        end = min(clip_duration, max(start + 0.3, cue.end_sec))
+        style = classify_subtitle_emotion(text, explicit_emotion=cue.emotion)
+        anim = _animation_tag(style)
+        escaped = _escape_ass(text.upper())
+        lines.append(
+            f"Dialogue: 0,{_format_ass_time(start)},{_format_ass_time(end)},"
+            f"{style},,0,0,0,,{anim}{escaped}"
+        )
+        if style in {"ErroSusto", "Felicidade", "Tristeza"}:
+            sticker_cues.append(
+                SubtitleStickerCue(
+                    emotion=style,
+                    start_sec=start,
+                    end_sec=min(clip_duration, end + 0.25),
+                )
             )
 
     output_ass_path = Path(output_ass_path)

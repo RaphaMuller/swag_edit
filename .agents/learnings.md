@@ -23,3 +23,15 @@ Regras validadas em testes reais com o operador. Consultar antes de curar ou ren
 ## L-005 — NVENC Qualidade Máxima + Limites Multi-Input no FFmpeg
 * **Contexto:** Testes de renderização NVENC (`2026-11-22`).
 * **Regra:** Sempre passar `-rc vbr -cq 16 -b:v 0 -preset p7 -tune hq -ar 48000` (sem `-cq`, NVENC cai para ~2 Mbps craquelado). Em multi-input, `-t` deve ir antes do `-i` do vídeo e na saída; cortar música com `volume=0:enable='gt(t,...)'` em vez de `atrim` curto para evitar deadlock no `sidechaincompress`.
+
+## L-006 — Evitar Zoom Forçado de 2.3x no MOBA (`shorts_wide_focus_9_16`)
+* **Contexto:** Teste v3 (`2026-11-22`).
+* **Regra:** Crop vertical direto de `16:9` para `9:16` gera zoom excessivo (~2.3x) que esconde inimigos, skills e movimentação. Usar `shorts_wide_focus_9_16` (plano amplo `1080x1080` sobre fundo blur escuro, focado no seu campeão) e aplicar **zoom dinâmico real via `zoompan` apenas no segundo exato do acontecimento**.
+
+## L-007 — Legendas Apenas no Ápice em Calls com Muitas Vozes (`subtitle_cues`)
+* **Contexto:** Teste v3 (`2026-11-22`).
+* **Regra:** Em chamadas com várias pessoas no Discord, legendar 100% do tempo gera confusão de quem está falando. Usar **`subtitle_cues`** para exibir legenda exclusivamente no ápice/intuito do corte (ex: `"Eu, eu, eu... Ah, mordi o errado"`).
+
+## L-008 — Anti-Alucinação no Whisper (`large-v3-turbo` + Filtro de Confiança)
+* **Contexto:** Teste v3 (`2026-11-22`) onde `small` inventou palavras inexistentes.
+* **Regra:** Usar `large-v3-turbo` em GPU CUDA com `condition_on_previous_text=False`, `no_speech_threshold=0.6` e `min_word_probability=0.55`; revisar sempre o texto de `subtitle_cues` antes do render final.

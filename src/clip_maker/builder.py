@@ -7,7 +7,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from src.clip_maker.camera import CameraKeyframe, FxCue, build_camera_filter_chain
+from src.clip_maker.camera import (
+    CameraKeyframe,
+    FxCue,
+    build_camera_filter_chain,
+    build_wide_dynamic_zoom_chain,
+)
 
 DEFAULT_PRESETS_PATH = Path("templates/ffmpeg_presets.json")
 
@@ -182,7 +187,7 @@ def build_ffmpeg_command(
         audio_filters.insert(1, f"afade=t=out:st={fade_out_start}:d=0.5")
 
     needs_complex_graph = bool(
-        layout == "splash_35_65"
+        layout in {"splash_35_65", "wide_focus_9_16"}
         or filter_complex
         or broll_idx is not None
         or overlay_indices
@@ -198,7 +203,23 @@ def build_ffmpeg_command(
         graph_parts: list[str] = []
 
         # --- Video graph ---
-        if layout == "splash_35_65":
+        if layout == "wide_focus_9_16":
+            fg_chain = build_wide_dynamic_zoom_chain(
+                target_w=1080,
+                target_h=1080,
+                fps=60,
+                camera_keyframes=camera_keyframes,
+                fx_cues=fx_cues,
+            )
+            graph_parts.append("[0:v]split=2[vbg_src][vfg_src]")
+            graph_parts.append(
+                "[vbg_src]scale=1080:1920:force_original_aspect_ratio=increase,"
+                "crop=1080:1920,boxblur=24:6,eq=brightness=-0.30[vbg]"
+            )
+            graph_parts.append(f"[vfg_src]{fg_chain}[vfg]")
+            graph_parts.append("[vbg][vfg]overlay=(W-w)/2:(H-h)/2[vcurr]")
+            video_label = "[vcurr]"
+        elif layout == "splash_35_65":
             bot_chain = build_camera_filter_chain(
                 target_w=1080,
                 target_h=1248,
