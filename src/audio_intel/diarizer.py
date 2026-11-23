@@ -10,6 +10,11 @@ from scipy.spatial.distance import pdist
 
 from src.audio_intel.analyzer import load_wav_mono
 from src.audio_intel.transcriber import TranscriptSegment, WordTiming
+from src.audio_intel.voiceprint import (
+    DEFAULT_VOICES_DIR,
+    VoiceprintMatcher,
+    has_enrolled_voices,
+)
 
 EPSILON = 1e-10
 
@@ -56,16 +61,49 @@ def diarize_segments(
     max_speakers: int = 4,
     num_speakers: int | None = None,
     distance_threshold: float = 1.65,
+    voices_dir: Path | None = DEFAULT_VOICES_DIR,
+    use_voiceprints: bool = True,
 ) -> list[TranscriptSegment]:
-    """Assign SPEAKER_00..SPEAKER_0N labels to TranscriptSegments and their WordTimings.
+    """Assign speaker labels to TranscriptSegments and their WordTimings.
 
-    When num_speakers is provided (e.g. 3 for a 3-person Discord call), forces exact
-    clustering into num_speakers voices.
+    Prioritizes neural Voiceprint matching (real friend names) when samples exist in
+    assets/voices/<name>/; otherwise falls back to spectral clustering (SPEAKER_00..0N).
     """
     if not segments:
         return []
 
     sample_rate, samples = load_wav_mono(Path(wav_path))
+
+    # 1. Neural Voiceprint identification (recognizes friends by real name)
+    if use_voiceprints and voices_dir is not None and has_enrolled_voices(voices_dir):
+        matcher = VoiceprintMatcher(voices_dir=voices_dir)
+        if matcher.voiceprints:
+            labeled: list[TranscriptSegment] = []
+            last_speaker = next(iter(matcher.voiceprints.keys()))
+            for seg in segments:
+                # Pad very short utterances slightly so the neural extractor has enough frames
+                pad = 0.15 if (seg.end - seg.start) < 0.5 else 0.0
+                s_idx = max(0, int((seg.start - pad) * sample_rate))
+                e_idx = min(len(samples), int((seg.end + pad) * sample_rate))
+                matched, _score = matcher.identify(samples[s_idx:e_idx], sample_rate=sample_rate)
+                speaker = matched or last_speaker
+                last_speaker = speaker
+                new_words = tuple(
+                    WordTiming(start=w.start, end=w.end, word=w.word, speaker=speaker)
+                    for w in seg.words
+                )
+                labeled.append(
+                    TranscriptSegment(
+                        start=seg.start,
+                        end=seg.end,
+                        text=seg.text,
+                        words=new_words,
+                        speaker=speaker,
+                    )
+                )
+            return labeled
+
+    # 2. Fallback: unsupervised spectral clustering (SPEAKER_00..0N)
     signatures: list[np.ndarray] = []
     valid_seg_indices: list[int] = []
 

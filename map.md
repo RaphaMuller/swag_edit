@@ -33,6 +33,8 @@ swag_edit/
 │   ├── music/                                      # Trilhas de fundo leves (.mp3/.wav)
 │   ├── overlays/                                   # Memes green-screen (.mp4) e overlays (.png)
 │   ├── stickers/                                   # Figurinhas PNG de reação acopladas às legendas (felicidade/tristeza/susto_erro/risada)
+│   ├── avatars/                                    # Avatares PNGTuber (5 amigos × 8 expressões RGBA + cast.json)
+│   ├── voices/                                     # Amostras vocais (5-15s) para reconhecimento neural WeSpeaker
 │   └── broll/                                      # Vídeos de apoio para split-screen 9:16 (.mp4)
 │
 ├── data/
@@ -52,8 +54,9 @@ swag_edit/
 │   │   ├── extractor.py                            # Extração read-only de WAV 16kHz mono via FFmpeg
 │   │   ├── analyzer.py                             # Análise de RMS dBFS, picos, tensão e silêncio abrupto
 │   │   ├── transcriber.py                          # Transcrição local faster-whisper large-v3-turbo e dialogue_blocks
-│   │   ├── diarizer.py                             # Identificação de voz local (SPEAKER_00..03) por assinatura espectral
-│   │   └── cli.py                                  # Entrada CLI que gera *_telemetry.json
+│   │   ├── voiceprint.py                           # Reconhecimento neural de voz (sherpa-onnx + WeSpeaker ResNet34-LM)
+│   │   ├── diarizer.py                             # Identificação de voz (prioriza Voiceprint real; fallback clustering)
+│   │   └── cli.py                                  # Entrada CLI que gera *_telemetry.json e --enroll-voice
 │   └── clip_maker/
 │       ├── __init__.py                             # Exports públicos do pacote clip_maker
 │       ├── assets.py                               # Catálogo de assets, auto-scan recursivo, receitas e starter SFX

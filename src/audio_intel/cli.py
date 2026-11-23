@@ -16,6 +16,7 @@ from src.audio_intel.transcriber import (
     build_dialogue_blocks,
     transcribe_audio,
 )
+from src.audio_intel.voiceprint import enroll_voice_from_video
 
 
 def _sanitize_match_id(raw_name: str) -> str:
@@ -68,6 +69,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=None,
         help="Expected number of distinct speakers in the call (e.g. 3). Default: auto-detect up to 4.",
+    )
+    parser.add_argument(
+        "--enroll-voice",
+        type=str,
+        default=None,
+        help="Enroll a clean voice sample for this friend name (e.g. patryck) using --start and --end.",
+    )
+    parser.add_argument(
+        "--start",
+        type=float,
+        default=None,
+        help="Start timestamp in seconds for --enroll-voice.",
+    )
+    parser.add_argument(
+        "--end",
+        type=float,
+        default=None,
+        help="End timestamp in seconds for --enroll-voice.",
     )
     parser.add_argument(
         "--skip-transcription",
@@ -145,6 +164,19 @@ def run_pipeline(args: argparse.Namespace) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.enroll_voice:
+        if args.start is None or args.end is None:
+            parser.error("--enroll-voice requires both --start and --end timestamps.")
+        sample_path = enroll_voice_from_video(
+            source_video=args.video_path,
+            speaker_name=args.enroll_voice,
+            start_sec=args.start,
+            end_sec=args.end,
+        )
+        print(f"Enrolled voice sample for '{args.enroll_voice}': {sample_path}")
+        return 0
+
     output_path = run_pipeline(args)
     print(f"Telemetry written to: {output_path}")
     return 0

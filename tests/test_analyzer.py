@@ -15,6 +15,7 @@ from src.audio_intel.transcriber import (
     align_transcriptions,
     build_dialogue_blocks,
 )
+from src.audio_intel.voiceprint import cosine_similarity, has_enrolled_voices
 
 SAMPLE_RATE = 16000
 
@@ -155,9 +156,18 @@ def test_diarizer_separates_two_distinct_voice_pitches(tmp_path: Path) -> None:
         TranscriptSegment(3.05, 3.95, "voz dois de novo", (WordTiming(3.1, 3.5, "dois"),)),
     ]
 
-    diarized = diarize_segments(wav_path, segments, num_speakers=2)
+    diarized = diarize_segments(wav_path, segments, num_speakers=2, use_voiceprints=False)
 
     assert diarized[0].speaker == diarized[2].speaker
     assert diarized[1].speaker == diarized[3].speaker
     assert diarized[0].speaker != diarized[1].speaker
     assert diarized[1].words[0].speaker == diarized[1].speaker
+
+
+def test_voiceprint_cosine_similarity_and_empty_dir(tmp_path: Path) -> None:
+    assert has_enrolled_voices(tmp_path) is False
+    a = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+    b = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+    c = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+    assert abs(cosine_similarity(a, b) - 1.0) < 1e-5
+    assert abs(cosine_similarity(a, c)) < 1e-5
