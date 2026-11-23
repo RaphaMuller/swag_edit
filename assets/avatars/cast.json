@@ -1,0 +1,74 @@
+{
+  "cast": {
+    "rapha": {
+      "name": "Rapha",
+      "color": "#FFFFFF",
+      "avatarClosed": "avatars/rapha/closed.png",
+      "avatarOpen": "avatars/rapha/open.png",
+      "expressions": {
+        "Felicidade": "avatars/rapha/happy_laugh.png",
+        "ErroSusto": "avatars/rapha/shocked.png",
+        "Bravo": "avatars/rapha/angry.png",
+        "Tristeza": "avatars/rapha/sad.png",
+        "Ironia": "avatars/rapha/sarcastic_wink.png",
+        "Desconfiado": "avatars/rapha/skeptical.png"
+      }
+    },
+    "patryck": {
+      "name": "Patryck",
+      "color": "#FFE600",
+      "avatarClosed": "avatars/patryck/closed.png",
+      "avatarOpen": "avatars/patryck/open.png",
+      "expressions": {
+        "Felicidade": "avatars/patryck/happy_laugh.png",
+        "ErroSusto": "avatars/patryck/shocked.png",
+        "Bravo": "avatars/patryck/angry.png",
+        "Tristeza": "avatars/patryck/sad.png",
+        "Ironia": "avatars/patryck/sarcastic_wink.png",
+        "Desconfiado": "avatars/patryck/skeptical.png"
+      }
+    },
+    "gustavo": {
+      "name": "Gustavo",
+      "color": "#FF5E5E",
+      "avatarClosed": "avatars/gustavo/closed.png",
+      "avatarOpen": "avatars/gustavo/open.png",
+      "expressions": {
+        "Felicidade": "avatars/gustavo/happy_laugh.png",
+        "ErroSusto": "avatars/gustavo/shocked.png",
+        "Bravo": "avatars/gustavo/angry.png",
+        "Tristeza": "avatars/gustavo/sad.png",
+        "Ironia": "avatars/gustavo/sarcastic_wink.png",
+        "Desconfiado": "avatars/gustavo/skeptical.png"
+      }
+    },
+    "nicolas": {
+      "name": "Nicolas",
+      "color": "#4DEEEA",
+      "avatarClosed": "avatars/nicolas/closed.png",
+      "avatarOpen": "avatars/nicolas/open.png",
+      "expressions": {
+        "Felicidade": "avatars/nicolas/happy_laugh.png",
+        "ErroSusto": "avatars/nicolas/shocked.png",
+        "Bravo": "avatars/nicolas/angry.png",
+        "Tristeza": "avatars/nicolas/sad.png",
+        "Ironia": "avatars/nicolas/sarcastic_wink.png",
+        "Desconfiado": "avatars/nicolas/skeptical.png"
+      }
+    },
+    "joao": {
+      "name": "João",
+      "color": "#7CFF6B",
+      "avatarClosed": "avatars/joao/closed.png",
+      "avatarOpen": "avatars/joao/open.png",
+      "expressions": {
+        "Felicidade": "avatars/joao/happy_laugh.png",
+        "ErroSusto": "avatars/joao/shocked.png",
+        "Bravo": "avatars/joao/angry.png",
+        "Tristeza": "avatars/joao/sad.png",
+        "Ironia": "avatars/joao/sarcastic_wink.png",
+        "Desconfiado": "avatars/joao/skeptical.png"
+      }
+    }
+  }
+}
