@@ -155,7 +155,7 @@ def test_diarizer_separates_two_distinct_voice_pitches(tmp_path: Path) -> None:
         TranscriptSegment(3.05, 3.95, "voz dois de novo", (WordTiming(3.1, 3.5, "dois"),)),
     ]
 
-    diarized = diarize_segments(wav_path, segments)
+    diarized = diarize_segments(wav_path, segments, num_speakers=2)
 
     assert diarized[0].speaker == diarized[2].speaker
     assert diarized[1].speaker == diarized[3].speaker

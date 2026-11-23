@@ -54,9 +54,14 @@ def diarize_segments(
     wav_path: Path,
     segments: list[TranscriptSegment],
     max_speakers: int = 4,
+    num_speakers: int | None = None,
     distance_threshold: float = 1.65,
 ) -> list[TranscriptSegment]:
-    """Assign SPEAKER_00..SPEAKER_0N labels to TranscriptSegments and their WordTimings."""
+    """Assign SPEAKER_00..SPEAKER_0N labels to TranscriptSegments and their WordTimings.
+
+    When num_speakers is provided (e.g. 3 for a 3-person Discord call), forces exact
+    clustering into num_speakers voices.
+    """
     if not segments:
         return []
 
@@ -79,10 +84,14 @@ def diarize_segments(
         distances = np.nan_to_num(distances, nan=0.0, posinf=1.0, neginf=0.0)
         z = linkage(distances, method="average")
 
-        raw_clusters = fcluster(z, t=min(0.45, distance_threshold / 4.0), criterion="distance")
-        unique_count = len(set(raw_clusters.tolist()))
-        if unique_count > max_speakers:
-            raw_clusters = fcluster(z, t=max_speakers, criterion="maxclust")
+        if num_speakers is not None and num_speakers >= 1:
+            target_k = min(num_speakers, len(signatures))
+            raw_clusters = fcluster(z, t=target_k, criterion="maxclust")
+        else:
+            raw_clusters = fcluster(z, t=min(0.45, distance_threshold / 4.0), criterion="distance")
+            unique_count = len(set(raw_clusters.tolist()))
+            if unique_count > max_speakers:
+                raw_clusters = fcluster(z, t=max_speakers, criterion="maxclust")
 
         # Remap cluster IDs in order of first appearance -> SPEAKER_00, SPEAKER_01, ...
         remap: dict[int, str] = {}

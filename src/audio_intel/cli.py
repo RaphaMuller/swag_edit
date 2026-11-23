@@ -64,6 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Spoken language code for transcription (default: pt).",
     )
     parser.add_argument(
+        "--speakers",
+        type=int,
+        default=None,
+        help="Expected number of distinct speakers in the call (e.g. 3). Default: auto-detect up to 4.",
+    )
+    parser.add_argument(
         "--skip-transcription",
         action="store_true",
         help="Skip Whisper transcription and run audio energy/dynamics analysis only.",
@@ -111,7 +117,11 @@ def run_pipeline(args: argparse.Namespace) -> Path:
                 device=args.device,
                 language=args.language,
             )
-            segments = diarize_segments(wav_path=wav_path, segments=segments)
+            segments = diarize_segments(
+                wav_path=wav_path,
+                segments=segments,
+                num_speakers=args.speakers,
+            )
             align_transcriptions(events, segments)
             dialogue_blocks = build_dialogue_blocks(segments, events=events)
     finally:
