@@ -22,7 +22,14 @@ export type CameraKeyframe = {
   zoom: number; // 1.0 = normal
 };
 
-export type SubtitleEmotion = "Normal" | "ErroSusto" | "Felicidade" | "Tristeza";
+export type SubtitleEmotion =
+  | "Normal"
+  | "ErroSusto"
+  | "Felicidade"
+  | "Tristeza"
+  | "Bravo"
+  | "Ironia"
+  | "Desconfiado";
 
 export type SubtitleCue = {
   startSec: number;
@@ -44,6 +51,7 @@ export type CastMember = {
   color: string;
   avatarClosed: string; // relative path inside studio/public/
   avatarOpen: string; // relative path inside studio/public/
+  expressions?: Partial<Record<SubtitleEmotion, string>>;
 };
 
 export type StageCue = {
@@ -111,6 +119,21 @@ const EMOTION_STYLES: Record<
   },
   Tristeza: {
     color: "#7CC4FF",
+    fontSize: 64,
+    textShadow: "0 4px 14px rgba(0,0,0,0.95), 0 0 6px #000000",
+  },
+  Bravo: {
+    color: "#FF6B35",
+    fontSize: 70,
+    textShadow: "0 5px 15px rgba(0,0,0,0.98), 0 0 7px #000000",
+  },
+  Ironia: {
+    color: "#FFE600",
+    fontSize: 66,
+    textShadow: "0 4px 14px rgba(0,0,0,0.95), 0 0 6px #000000",
+  },
+  Desconfiado: {
+    color: "#D8B4FE",
     fontSize: 64,
     textShadow: "0 4px 14px rgba(0,0,0,0.95), 0 0 6px #000000",
   },
@@ -402,8 +425,18 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
               return null;
             }
             const isTalking = activeSpeaker === spkId;
-            // Alternate mouth open/closed every 5 frames while speaking for natural lip-flap
+            const currentEmotion = isTalking ? activeWord?.emotion : undefined;
+            const exprImg =
+              currentEmotion && currentEmotion !== "Normal"
+                ? member.expressions?.[currentEmotion]
+                : undefined;
+            // Alternate mouth open/closed every 5 frames while speaking; use expression sprite on emotional cues
             const mouthOpen = isTalking && Math.floor(frame / 5) % 2 === 0;
+            const avatarSrc = exprImg
+              ? exprImg
+              : mouthOpen
+                ? member.avatarOpen
+                : member.avatarClosed;
             const talkStartFrame = activeWord
               ? Math.round(activeWord.start * fps)
               : frame;
@@ -430,7 +463,7 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
                 }}
               >
                 <Img
-                  src={staticFile(mouthOpen ? member.avatarOpen : member.avatarClosed)}
+                  src={staticFile(avatarSrc)}
                   style={{
                     width: visibleSpeakers.length >= 3 ? 210 : 250,
                     height: visibleSpeakers.length >= 3 ? 210 : 250,
