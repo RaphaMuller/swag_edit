@@ -38,21 +38,23 @@ def _register_nvidia_dll_dirs() -> None:
 
 @dataclass(frozen=True)
 class WordTiming:
-    """Single word timestamp returned by faster-whisper."""
+    """Single word timestamp returned by faster-whisper with optional speaker label."""
 
     start: float
     end: float
     word: str
+    speaker: str = "SPEAKER_00"
 
 
 @dataclass(frozen=True)
 class TranscriptSegment:
-    """Single timestamped transcription segment with optional word timings."""
+    """Single timestamped transcription segment with optional word timings and speaker label."""
 
     start: float
     end: float
     text: str
     words: tuple[WordTiming, ...] = ()
+    speaker: str = "SPEAKER_00"
 
 
 @dataclass
@@ -79,6 +81,7 @@ class DialogueBlock:
                     "start": round(w.start, 3),
                     "end": round(w.end, 3),
                     "word": w.word,
+                    "speaker": w.speaker,
                 }
                 for w in self.words
             ],

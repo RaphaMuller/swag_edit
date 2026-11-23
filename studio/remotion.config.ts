@@ -11,3 +11,7 @@ Config.setRspack(true);
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
+
+// Offload WebGL/CSS compositing and H.264 encoding to GPU (RTX 3060)
+Config.setChromiumOpenGlRenderer("angle");
+Config.setHardwareAcceleration("if-possible");

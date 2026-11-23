@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from src.audio_intel.analyzer import AnalysisConfig, analyze_audio
+from src.audio_intel.diarizer import diarize_segments
 from src.audio_intel.extractor import extract_audio
 from src.audio_intel.transcriber import (
     DialogueBlock,
@@ -110,6 +111,7 @@ def run_pipeline(args: argparse.Namespace) -> Path:
                 device=args.device,
                 language=args.language,
             )
+            segments = diarize_segments(wav_path=wav_path, segments=segments)
             align_transcriptions(events, segments)
             dialogue_blocks = build_dialogue_blocks(segments, events=events)
     finally:

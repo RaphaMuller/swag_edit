@@ -8,6 +8,7 @@ import numpy as np
 from scipy.io import wavfile
 
 from src.audio_intel.analyzer import AnalysisConfig, AudioEvent, analyze_audio
+from src.audio_intel.diarizer import diarize_segments
 from src.audio_intel.transcriber import (
     TranscriptSegment,
     WordTiming,
@@ -134,3 +135,29 @@ def test_build_dialogue_blocks_separates_banter_from_peaks() -> None:
     assert "dragao" in blocks[0].text
     assert blocks[1].has_peak_event is True
     assert "Ryze" in blocks[1].text
+
+
+def test_diarizer_separates_two_distinct_voice_pitches(tmp_path: Path) -> None:
+    # Low voice (140Hz) at 0-1s and 2-3s; High voice (650Hz) at 1-2s and 3-4s
+    signal = np.concatenate(
+        [
+            _sine_wave(1.0, amplitude=0.5, freq_hz=140.0),
+            _sine_wave(1.0, amplitude=0.5, freq_hz=650.0),
+            _sine_wave(1.0, amplitude=0.5, freq_hz=140.0),
+            _sine_wave(1.0, amplitude=0.5, freq_hz=650.0),
+        ]
+    )
+    wav_path = _write_wav(tmp_path / "voices.wav", signal)
+    segments = [
+        TranscriptSegment(0.05, 0.95, "voz um", (WordTiming(0.1, 0.5, "voz"),)),
+        TranscriptSegment(1.05, 1.95, "voz dois", (WordTiming(1.1, 1.5, "dois"),)),
+        TranscriptSegment(2.05, 2.95, "voz um de novo", (WordTiming(2.1, 2.5, "novo"),)),
+        TranscriptSegment(3.05, 3.95, "voz dois de novo", (WordTiming(3.1, 3.5, "dois"),)),
+    ]
+
+    diarized = diarize_segments(wav_path, segments)
+
+    assert diarized[0].speaker == diarized[2].speaker
+    assert diarized[1].speaker == diarized[3].speaker
+    assert diarized[0].speaker != diarized[1].speaker
+    assert diarized[1].words[0].speaker == diarized[1].speaker

@@ -5,6 +5,7 @@ import {
   CalculateMetadataFunction,
   Composition,
   Easing,
+  Img,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -30,10 +31,31 @@ export type SubtitleCue = {
   emotion: SubtitleEmotion;
 };
 
+export type WordCue = {
+  start: number;
+  end: number;
+  word: string;
+  speaker?: string;
+  emotion?: SubtitleEmotion;
+};
+
+const DEFAULT_SPEAKER_COLORS: Record<string, string> = {
+  SPEAKER_00: "#FFFFFF",
+  SPEAKER_01: "#4DEEEA",
+  SPEAKER_02: "#7CFF6B",
+  SPEAKER_03: "#FF9F5A",
+};
+
 export type SfxCue = {
   src: string; // relative path inside studio/public/
   atSec: number;
   volume?: number; // 0.0 to 1.0
+};
+
+export type EndingCard = {
+  atSec: number;
+  imageSrc: string; // relative path inside studio/public/
+  caption?: string;
 };
 
 export type SwagShortProps = {
@@ -44,8 +66,11 @@ export type SwagShortProps = {
   welcomeDurationSec?: number;
   cameraKeyframes?: CameraKeyframe[];
   subtitleCues?: SubtitleCue[];
+  wordCues?: WordCue[];
+  speakerColors?: Record<string, string>;
   sfxCues?: SfxCue[];
   bwFlash?: { startSec: number; durationSec: number };
+  endingCard?: EndingCard;
 };
 
 const EMOTION_STYLES: Record<
@@ -114,8 +139,11 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
   welcomeDurationSec = 4.0,
   cameraKeyframes = [],
   subtitleCues = [],
+  wordCues = [],
+  speakerColors = DEFAULT_SPEAKER_COLORS,
   sfxCues = [],
   bwFlash,
+  endingCard,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -146,19 +174,30 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000000", overflow: "hidden" }}>
-      {/* Background layer */}
+      {/* GPU-optimized Background layer (360x640 scaled 3x = 9x fewer blur pixels) */}
       {mediaUrl && layoutMode === "blur_wide" ? (
         <AbsoluteFill
           style={{
-            filter: "blur(26px) brightness(0.48)",
-            transform: "scale(1.12)",
+            justifyContent: "center",
+            alignItems: "center",
+            overflow: "hidden",
           }}
         >
-          <OffthreadVideo
-            src={mediaUrl}
-            muted
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
+          <div
+            style={{
+              width: 360,
+              height: 640,
+              transform: "scale(3.15)",
+              filter: "blur(9px) brightness(0.48)",
+              willChange: "transform",
+            }}
+          >
+            <OffthreadVideo
+              src={mediaUrl}
+              muted
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          </div>
         </AbsoluteFill>
       ) : null}
 
@@ -185,6 +224,7 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
           >
             <OffthreadVideo
               src={mediaUrl}
+              volume={(f) => (endingCard && f / fps >= endingCard.atSec ? 0 : 1)}
               style={{
                 width: "100%",
                 height: "100%",
@@ -220,8 +260,55 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
         </div>
       ) : null}
 
-      {/* Climax-only Emotion Subtitles with spring pop */}
-      {subtitleCues.map((cue, idx) => {
+      {/* 1-Word-at-a-Time Frame-Exact Subtitles with Speaker Color */}
+      {wordCues.length > 0
+        ? wordCues.map((w, idx) => {
+            const startFrame = Math.round(w.start * fps);
+            const endFrame = Math.max(startFrame + 3, Math.round(w.end * fps));
+            if (frame < startFrame || frame > endFrame) {
+              return null;
+            }
+            const localFrame = frame - startFrame;
+            const popScale = spring({
+              frame: localFrame,
+              fps,
+              config: { damping: 12, stiffness: 280, mass: 0.55 },
+              from: 0.78,
+              to: 1.0,
+            });
+            const emotionOverride = w.emotion ? EMOTION_STYLES[w.emotion] : undefined;
+            const wordColor =
+              emotionOverride && w.emotion !== "Normal"
+                ? emotionOverride.color
+                : (speakerColors[w.speaker ?? "SPEAKER_00"] ?? "#FFFFFF");
+            const fontSize =
+              w.emotion === "ErroSusto" ? 96 : 84;
+
+            return (
+              <div
+                key={`${w.start}-${idx}`}
+                style={{
+                  position: "absolute",
+                  bottom: 410,
+                  left: 48,
+                  right: 48,
+                  textAlign: "center",
+                  transform: `scale(${popScale})`,
+                  fontFamily: "Arial, Helvetica, sans-serif",
+                  fontWeight: 900,
+                  fontSize,
+                  lineHeight: 1.05,
+                  color: wordColor,
+                  textTransform: "uppercase",
+                  WebkitTextStroke: "4px #000000",
+                  textShadow: "0 6px 20px rgba(0,0,0,0.98)",
+                }}
+              >
+                {w.word}
+              </div>
+            );
+          })
+        : subtitleCues.map((cue, idx) => {
         const startFrame = Math.round(cue.startSec * fps);
         const endFrame = Math.round(cue.endSec * fps);
         if (frame < startFrame || frame > endFrame) {
@@ -261,6 +348,58 @@ export const SwagShortComponent: React.FC<SwagShortProps> = ({
           </div>
         );
       })}
+
+      {/* Ending Reaction Card (funny meme image + spring pop on final punchline cut) */}
+      {endingCard && t >= endingCard.atSec ? (
+        <AbsoluteFill
+          style={{
+            backgroundColor: "rgba(0,0,0,0.72)",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 28,
+              transform: `scale(${spring({
+                frame: frame - Math.round(endingCard.atSec * fps),
+                fps,
+                config: { damping: 11, stiffness: 240, mass: 0.6 },
+                from: 0.72,
+                to: 1.0,
+              })})`,
+            }}
+          >
+            <Img
+              src={staticFile(endingCard.imageSrc)}
+              style={{
+                width: 760,
+                borderRadius: 24,
+                border: "8px solid #FFFFFF",
+                boxShadow: "0 20px 60px rgba(0,0,0,0.9)",
+              }}
+            />
+            {endingCard.caption ? (
+              <div
+                style={{
+                  fontFamily: "Arial, Helvetica, sans-serif",
+                  fontWeight: 900,
+                  fontSize: 84,
+                  color: "#FF3B3B",
+                  textTransform: "uppercase",
+                  WebkitTextStroke: "3px #000000",
+                  textShadow: "0 6px 20px rgba(0,0,0,0.98)",
+                }}
+              >
+                {endingCard.caption}
+              </div>
+            ) : null}
+          </div>
+        </AbsoluteFill>
+      ) : null}
 
       {/* Frame-accurate SFX tracks */}
       {sfxCues.map((cue, idx) => (

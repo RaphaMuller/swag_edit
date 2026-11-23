@@ -51,7 +51,8 @@ swag_edit/
 │   │   ├── __init__.py                             # Exports públicos do pacote audio_intel
 │   │   ├── extractor.py                            # Extração read-only de WAV 16kHz mono via FFmpeg
 │   │   ├── analyzer.py                             # Análise de RMS dBFS, picos, tensão e silêncio abrupto
-│   │   ├── transcriber.py                          # Transcrição local faster-whisper e dialogue_blocks
+│   │   ├── transcriber.py                          # Transcrição local faster-whisper large-v3-turbo e dialogue_blocks
+│   │   ├── diarizer.py                             # Identificação de voz local (SPEAKER_00..03) por assinatura espectral
 │   │   └── cli.py                                  # Entrada CLI que gera *_telemetry.json
 │   └── clip_maker/
 │       ├── __init__.py                             # Exports públicos do pacote clip_maker
