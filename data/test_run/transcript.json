@@ -1,0 +1,1447 @@
+{
+  "session_id": "rec_1795565758161",
+  "marker_name": "Teste Real 2026-11-24",
+  "video_offset_ms": -11956.62,
+  "lines": [
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 0,
+      "end_ms": 0,
+      "text": "teste, isso é um teste, então a gente vai ver o que vai acontecer aqui, vou iniciar meu LOL,",
+      "words": [
+        {
+          "word": "teste,",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.1951
+        },
+        {
+          "word": "isso",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.3018
+        },
+        {
+          "word": "é",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9858
+        },
+        {
+          "word": "um",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9888
+        },
+        {
+          "word": "teste,",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9961
+        },
+        {
+          "word": "então",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9883
+        },
+        {
+          "word": "a",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9248
+        },
+        {
+          "word": "gente",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9995
+        },
+        {
+          "word": "vai",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9941
+        },
+        {
+          "word": "ver",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.998
+        },
+        {
+          "word": "o",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9907
+        },
+        {
+          "word": "que",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9785
+        },
+        {
+          "word": "vai",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.5024
+        },
+        {
+          "word": "acontecer",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9961
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9878
+        },
+        {
+          "word": "vou",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9795
+        },
+        {
+          "word": "iniciar",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9966
+        },
+        {
+          "word": "meu",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9946
+        },
+        {
+          "word": "LOL,",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.3389
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 0,
+      "end_ms": 13393,
+      "text": "vou iniciar a gravação, e tá, tá gravando, mas o LOL tá inicializando, ai ai, que",
+      "words": [
+        {
+          "word": "vou",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9575
+        },
+        {
+          "word": "iniciar",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9978
+        },
+        {
+          "word": "a",
+          "start_ms": 0,
+          "end_ms": 0,
+          "probability": 0.9829
+        },
+        {
+          "word": "gravação,",
+          "start_ms": 0,
+          "end_ms": 323,
+          "probability": 0.9997
+        },
+        {
+          "word": "e",
+          "start_ms": 2043,
+          "end_ms": 2163,
+          "probability": 0.9478
+        },
+        {
+          "word": "tá,",
+          "start_ms": 2163,
+          "end_ms": 3483,
+          "probability": 0.7349
+        },
+        {
+          "word": "tá",
+          "start_ms": 4423,
+          "end_ms": 4643,
+          "probability": 0.9736
+        },
+        {
+          "word": "gravando,",
+          "start_ms": 4643,
+          "end_ms": 5183,
+          "probability": 0.9993
+        },
+        {
+          "word": "mas",
+          "start_ms": 5743,
+          "end_ms": 6503,
+          "probability": 0.9985
+        },
+        {
+          "word": "o",
+          "start_ms": 6503,
+          "end_ms": 6943,
+          "probability": 0.8774
+        },
+        {
+          "word": "LOL",
+          "start_ms": 6943,
+          "end_ms": 7043,
+          "probability": 0.9888
+        },
+        {
+          "word": "tá",
+          "start_ms": 7043,
+          "end_ms": 7183,
+          "probability": 0.9678
+        },
+        {
+          "word": "inicializando,",
+          "start_ms": 7183,
+          "end_ms": 8003,
+          "probability": 0.9958
+        },
+        {
+          "word": "ai",
+          "start_ms": 11493,
+          "end_ms": 11673,
+          "probability": 0.897
+        },
+        {
+          "word": "ai,",
+          "start_ms": 11673,
+          "end_ms": 11993,
+          "probability": 0.9019
+        },
+        {
+          "word": "que",
+          "start_ms": 13253,
+          "end_ms": 13393,
+          "probability": 0.709
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 13393,
+      "end_ms": 20573,
+      "text": "que é cansativo do caralho, calor da pomba, testando um, dois, três, o que que eu tô",
+      "words": [
+        {
+          "word": "que",
+          "start_ms": 13393,
+          "end_ms": 13493,
+          "probability": 0.2257
+        },
+        {
+          "word": "é",
+          "start_ms": 13493,
+          "end_ms": 13573,
+          "probability": 0.6475
+        },
+        {
+          "word": "cansativo",
+          "start_ms": 13573,
+          "end_ms": 14213,
+          "probability": 0.9441
+        },
+        {
+          "word": "do",
+          "start_ms": 14213,
+          "end_ms": 14693,
+          "probability": 0.8452
+        },
+        {
+          "word": "caralho,",
+          "start_ms": 14693,
+          "end_ms": 15233,
+          "probability": 0.9616
+        },
+        {
+          "word": "calor",
+          "start_ms": 15493,
+          "end_ms": 15913,
+          "probability": 0.8071
+        },
+        {
+          "word": "da",
+          "start_ms": 15913,
+          "end_ms": 16193,
+          "probability": 0.9878
+        },
+        {
+          "word": "pomba,",
+          "start_ms": 16193,
+          "end_ms": 16913,
+          "probability": 0.9935
+        },
+        {
+          "word": "testando",
+          "start_ms": 17833,
+          "end_ms": 18953,
+          "probability": 0.9929
+        },
+        {
+          "word": "um,",
+          "start_ms": 18953,
+          "end_ms": 19153,
+          "probability": 0.2573
+        },
+        {
+          "word": "dois,",
+          "start_ms": 19253,
+          "end_ms": 19373,
+          "probability": 0.999
+        },
+        {
+          "word": "três,",
+          "start_ms": 19613,
+          "end_ms": 19753,
+          "probability": 0.9985
+        },
+        {
+          "word": "o",
+          "start_ms": 19993,
+          "end_ms": 20133,
+          "probability": 0.9985
+        },
+        {
+          "word": "que",
+          "start_ms": 20133,
+          "end_ms": 20253,
+          "probability": 0.998
+        },
+        {
+          "word": "que",
+          "start_ms": 20253,
+          "end_ms": 20373,
+          "probability": 0.9565
+        },
+        {
+          "word": "eu",
+          "start_ms": 20373,
+          "end_ms": 20453,
+          "probability": 0.9995
+        },
+        {
+          "word": "tô",
+          "start_ms": 20453,
+          "end_ms": 20573,
+          "probability": 0.9907
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 20573,
+      "end_ms": 26273,
+      "text": "falando em Whisper, é um, é dois, é três, tem alguma palavra que você não consegue,",
+      "words": [
+        {
+          "word": "falando",
+          "start_ms": 20573,
+          "end_ms": 20933,
+          "probability": 0.0545
+        },
+        {
+          "word": "em",
+          "start_ms": 20933,
+          "end_ms": 21273,
+          "probability": 0.8105
+        },
+        {
+          "word": "Whisper,",
+          "start_ms": 21273,
+          "end_ms": 21733,
+          "probability": 0.7654
+        },
+        {
+          "word": "é",
+          "start_ms": 22033,
+          "end_ms": 23093,
+          "probability": 0.8638
+        },
+        {
+          "word": "um,",
+          "start_ms": 23093,
+          "end_ms": 23333,
+          "probability": 0.6436
+        },
+        {
+          "word": "é",
+          "start_ms": 23573,
+          "end_ms": 23593,
+          "probability": 0.9849
+        },
+        {
+          "word": "dois,",
+          "start_ms": 23593,
+          "end_ms": 23793,
+          "probability": 0.9839
+        },
+        {
+          "word": "é",
+          "start_ms": 23973,
+          "end_ms": 24053,
+          "probability": 0.9961
+        },
+        {
+          "word": "três,",
+          "start_ms": 24053,
+          "end_ms": 24433,
+          "probability": 0.9902
+        },
+        {
+          "word": "tem",
+          "start_ms": 24753,
+          "end_ms": 24853,
+          "probability": 0.9805
+        },
+        {
+          "word": "alguma",
+          "start_ms": 24853,
+          "end_ms": 25113,
+          "probability": 0.9746
+        },
+        {
+          "word": "palavra",
+          "start_ms": 25113,
+          "end_ms": 25413,
+          "probability": 0.9883
+        },
+        {
+          "word": "que",
+          "start_ms": 25413,
+          "end_ms": 25553,
+          "probability": 0.9907
+        },
+        {
+          "word": "você",
+          "start_ms": 25553,
+          "end_ms": 25633,
+          "probability": 0.8687
+        },
+        {
+          "word": "não",
+          "start_ms": 25633,
+          "end_ms": 25713,
+          "probability": 0.9932
+        },
+        {
+          "word": "consegue,",
+          "start_ms": 25713,
+          "end_ms": 26273,
+          "probability": 0.9971
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 26393,
+      "end_ms": 34273,
+      "text": "viado, todas as palavras, como é que é, vai rodar, não vai, você vai ter dois áudios",
+      "words": [
+        {
+          "word": "viado,",
+          "start_ms": 26393,
+          "end_ms": 26973,
+          "probability": 0.9514
+        },
+        {
+          "word": "todas",
+          "start_ms": 27393,
+          "end_ms": 27673,
+          "probability": 0.9956
+        },
+        {
+          "word": "as",
+          "start_ms": 27673,
+          "end_ms": 27933,
+          "probability": 0.9941
+        },
+        {
+          "word": "palavras,",
+          "start_ms": 27933,
+          "end_ms": 28453,
+          "probability": 0.998
+        },
+        {
+          "word": "como",
+          "start_ms": 28973,
+          "end_ms": 29113,
+          "probability": 0.9951
+        },
+        {
+          "word": "é",
+          "start_ms": 29113,
+          "end_ms": 29133,
+          "probability": 0.9941
+        },
+        {
+          "word": "que",
+          "start_ms": 29133,
+          "end_ms": 29233,
+          "probability": 0.999
+        },
+        {
+          "word": "é,",
+          "start_ms": 29233,
+          "end_ms": 29373,
+          "probability": 0.9961
+        },
+        {
+          "word": "vai",
+          "start_ms": 30013,
+          "end_ms": 30213,
+          "probability": 0.7031
+        },
+        {
+          "word": "rodar,",
+          "start_ms": 30213,
+          "end_ms": 30633,
+          "probability": 0.9875
+        },
+        {
+          "word": "não",
+          "start_ms": 30813,
+          "end_ms": 30893,
+          "probability": 0.8511
+        },
+        {
+          "word": "vai,",
+          "start_ms": 30893,
+          "end_ms": 31473,
+          "probability": 0.9985
+        },
+        {
+          "word": "você",
+          "start_ms": 32033,
+          "end_ms": 33353,
+          "probability": 0.9473
+        },
+        {
+          "word": "vai",
+          "start_ms": 33353,
+          "end_ms": 33513,
+          "probability": 0.9995
+        },
+        {
+          "word": "ter",
+          "start_ms": 33513,
+          "end_ms": 33693,
+          "probability": 0.9995
+        },
+        {
+          "word": "dois",
+          "start_ms": 33693,
+          "end_ms": 33953,
+          "probability": 0.998
+        },
+        {
+          "word": "áudios",
+          "start_ms": 33953,
+          "end_ms": 34273,
+          "probability": 0.9367
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 34273,
+      "end_ms": 53433,
+      "text": "para se cronizar, hein, essa porra desse LOL que não abre, caralho, a gente tá jogando,",
+      "words": [
+        {
+          "word": "para",
+          "start_ms": 34273,
+          "end_ms": 34433,
+          "probability": 0.3953
+        },
+        {
+          "word": "se",
+          "start_ms": 34433,
+          "end_ms": 34613,
+          "probability": 0.7471
+        },
+        {
+          "word": "cronizar,",
+          "start_ms": 34613,
+          "end_ms": 35053,
+          "probability": 0.9318
+        },
+        {
+          "word": "hein,",
+          "start_ms": 35293,
+          "end_ms": 35313,
+          "probability": 0.8633
+        },
+        {
+          "word": "essa",
+          "start_ms": 35893,
+          "end_ms": 36173,
+          "probability": 0.5664
+        },
+        {
+          "word": "porra",
+          "start_ms": 36173,
+          "end_ms": 36513,
+          "probability": 0.9319
+        },
+        {
+          "word": "desse",
+          "start_ms": 36513,
+          "end_ms": 36633,
+          "probability": 0.3787
+        },
+        {
+          "word": "LOL",
+          "start_ms": 36633,
+          "end_ms": 36833,
+          "probability": 0.0033
+        },
+        {
+          "word": "que",
+          "start_ms": 36833,
+          "end_ms": 36953,
+          "probability": 0.9951
+        },
+        {
+          "word": "não",
+          "start_ms": 36953,
+          "end_ms": 37073,
+          "probability": 0.9995
+        },
+        {
+          "word": "abre,",
+          "start_ms": 37073,
+          "end_ms": 37273,
+          "probability": 0.998
+        },
+        {
+          "word": "caralho,",
+          "start_ms": 37413,
+          "end_ms": 37773,
+          "probability": 0.9782
+        },
+        {
+          "word": "a",
+          "start_ms": 52733,
+          "end_ms": 52893,
+          "probability": 0.5298
+        },
+        {
+          "word": "gente",
+          "start_ms": 52893,
+          "end_ms": 52913,
+          "probability": 0.9971
+        },
+        {
+          "word": "tá",
+          "start_ms": 52913,
+          "end_ms": 53013,
+          "probability": 0.6055
+        },
+        {
+          "word": "jogando,",
+          "start_ms": 53013,
+          "end_ms": 53433,
+          "probability": 0.9995
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 55533,
+      "end_ms": 65383,
+      "text": "olha isso, pagão, jogando a criança para o capeta, bafomé, vem aqui na minha casa,",
+      "words": [
+        {
+          "word": "olha",
+          "start_ms": 55533,
+          "end_ms": 55733,
+          "probability": 0.2627
+        },
+        {
+          "word": "isso,",
+          "start_ms": 55733,
+          "end_ms": 56013,
+          "probability": 0.5117
+        },
+        {
+          "word": "pagão,",
+          "start_ms": 56233,
+          "end_ms": 56773,
+          "probability": 0.873
+        },
+        {
+          "word": "jogando",
+          "start_ms": 58273,
+          "end_ms": 58613,
+          "probability": 0.9692
+        },
+        {
+          "word": "a",
+          "start_ms": 58613,
+          "end_ms": 58693,
+          "probability": 0.6562
+        },
+        {
+          "word": "criança",
+          "start_ms": 58693,
+          "end_ms": 58893,
+          "probability": 0.8804
+        },
+        {
+          "word": "para",
+          "start_ms": 58893,
+          "end_ms": 59033,
+          "probability": 0.709
+        },
+        {
+          "word": "o",
+          "start_ms": 59033,
+          "end_ms": 59033,
+          "probability": 0.9976
+        },
+        {
+          "word": "capeta,",
+          "start_ms": 59033,
+          "end_ms": 59493,
+          "probability": 0.9927
+        },
+        {
+          "word": "bafomé,",
+          "start_ms": 60393,
+          "end_ms": 61093,
+          "probability": 0.6401
+        },
+        {
+          "word": "vem",
+          "start_ms": 63703,
+          "end_ms": 64383,
+          "probability": 0.9795
+        },
+        {
+          "word": "aqui",
+          "start_ms": 64383,
+          "end_ms": 64643,
+          "probability": 0.9995
+        },
+        {
+          "word": "na",
+          "start_ms": 64643,
+          "end_ms": 64783,
+          "probability": 0.999
+        },
+        {
+          "word": "minha",
+          "start_ms": 64783,
+          "end_ms": 64963,
+          "probability": 1.0
+        },
+        {
+          "word": "casa,",
+          "start_ms": 64963,
+          "end_ms": 65383,
+          "probability": 0.9995
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 65383,
+      "end_ms": 72603,
+      "text": "jogando, e agora é para tá, isso, agora é para tá gravando tudo aqui, acho que eu vou diminuir isso aqui,",
+      "words": [
+        {
+          "word": "jogando,",
+          "start_ms": 65383,
+          "end_ms": 65383,
+          "probability": 0.1143
+        },
+        {
+          "word": "e",
+          "start_ms": 65463,
+          "end_ms": 65563,
+          "probability": 0.0561
+        },
+        {
+          "word": "agora",
+          "start_ms": 65563,
+          "end_ms": 66923,
+          "probability": 0.978
+        },
+        {
+          "word": "é",
+          "start_ms": 66923,
+          "end_ms": 67103,
+          "probability": 0.6655
+        },
+        {
+          "word": "para",
+          "start_ms": 67103,
+          "end_ms": 67223,
+          "probability": 0.6445
+        },
+        {
+          "word": "tá,",
+          "start_ms": 67223,
+          "end_ms": 67383,
+          "probability": 0.2876
+        },
+        {
+          "word": "isso,",
+          "start_ms": 67603,
+          "end_ms": 68103,
+          "probability": 0.9419
+        },
+        {
+          "word": "agora",
+          "start_ms": 68323,
+          "end_ms": 68443,
+          "probability": 0.8354
+        },
+        {
+          "word": "é",
+          "start_ms": 68443,
+          "end_ms": 68603,
+          "probability": 0.6089
+        },
+        {
+          "word": "para",
+          "start_ms": 68603,
+          "end_ms": 68603,
+          "probability": 0.9458
+        },
+        {
+          "word": "tá",
+          "start_ms": 68603,
+          "end_ms": 68703,
+          "probability": 0.6235
+        },
+        {
+          "word": "gravando",
+          "start_ms": 68703,
+          "end_ms": 69083,
+          "probability": 0.9878
+        },
+        {
+          "word": "tudo",
+          "start_ms": 69083,
+          "end_ms": 69383,
+          "probability": 0.9883
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 69383,
+          "end_ms": 69643,
+          "probability": 0.9585
+        },
+        {
+          "word": "acho",
+          "start_ms": 71003,
+          "end_ms": 71543,
+          "probability": 0.8745
+        },
+        {
+          "word": "que",
+          "start_ms": 71543,
+          "end_ms": 71623,
+          "probability": 0.9956
+        },
+        {
+          "word": "eu",
+          "start_ms": 71623,
+          "end_ms": 71683,
+          "probability": 0.6587
+        },
+        {
+          "word": "vou",
+          "start_ms": 71683,
+          "end_ms": 71743,
+          "probability": 0.9966
+        },
+        {
+          "word": "diminuir",
+          "start_ms": 71743,
+          "end_ms": 72123,
+          "probability": 0.9973
+        },
+        {
+          "word": "isso",
+          "start_ms": 72123,
+          "end_ms": 72283,
+          "probability": 0.9932
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 72283,
+          "end_ms": 72603,
+          "probability": 0.9927
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 73483,
+      "end_ms": 89483,
+      "text": "não fica muito, vou entrar no treinamento, modo treino, escolher, introdução, iniciar a partida,",
+      "words": [
+        {
+          "word": "não",
+          "start_ms": 73483,
+          "end_ms": 73623,
+          "probability": 0.6499
+        },
+        {
+          "word": "fica",
+          "start_ms": 73623,
+          "end_ms": 73803,
+          "probability": 0.5864
+        },
+        {
+          "word": "muito,",
+          "start_ms": 73803,
+          "end_ms": 74063,
+          "probability": 0.9648
+        },
+        {
+          "word": "vou",
+          "start_ms": 77483,
+          "end_ms": 77803,
+          "probability": 0.896
+        },
+        {
+          "word": "entrar",
+          "start_ms": 77803,
+          "end_ms": 78063,
+          "probability": 0.9976
+        },
+        {
+          "word": "no",
+          "start_ms": 78063,
+          "end_ms": 78243,
+          "probability": 0.9751
+        },
+        {
+          "word": "treinamento,",
+          "start_ms": 78243,
+          "end_ms": 79043,
+          "probability": 0.9985
+        },
+        {
+          "word": "modo",
+          "start_ms": 79203,
+          "end_ms": 79423,
+          "probability": 0.8237
+        },
+        {
+          "word": "treino,",
+          "start_ms": 79423,
+          "end_ms": 80083,
+          "probability": 0.9866
+        },
+        {
+          "word": "escolher,",
+          "start_ms": 80403,
+          "end_ms": 81123,
+          "probability": 0.9731
+        },
+        {
+          "word": "introdução,",
+          "start_ms": 86463,
+          "end_ms": 87763,
+          "probability": 0.9568
+        },
+        {
+          "word": "iniciar",
+          "start_ms": 88323,
+          "end_ms": 88783,
+          "probability": 0.9958
+        },
+        {
+          "word": "a",
+          "start_ms": 88783,
+          "end_ms": 88943,
+          "probability": 0.937
+        },
+        {
+          "word": "partida,",
+          "start_ms": 88943,
+          "end_ms": 89483,
+          "probability": 0.998
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 89483,
+      "end_ms": 104243,
+      "text": "aqui, é a inicialização da partida, então, vou jogar aqui, jogar de IP, presta atenção nesses",
+      "words": [
+        {
+          "word": "aqui,",
+          "start_ms": 89483,
+          "end_ms": 91483,
+          "probability": 0.2678
+        },
+        {
+          "word": "é",
+          "start_ms": 92123,
+          "end_ms": 93803,
+          "probability": 0.7524
+        },
+        {
+          "word": "a",
+          "start_ms": 93803,
+          "end_ms": 93963,
+          "probability": 0.9478
+        },
+        {
+          "word": "inicialização",
+          "start_ms": 93963,
+          "end_ms": 94783,
+          "probability": 0.9885
+        },
+        {
+          "word": "da",
+          "start_ms": 94783,
+          "end_ms": 95063,
+          "probability": 0.9912
+        },
+        {
+          "word": "partida,",
+          "start_ms": 95063,
+          "end_ms": 95723,
+          "probability": 0.9978
+        },
+        {
+          "word": "então,",
+          "start_ms": 95963,
+          "end_ms": 96163,
+          "probability": 0.9854
+        },
+        {
+          "word": "vou",
+          "start_ms": 97043,
+          "end_ms": 97583,
+          "probability": 0.9575
+        },
+        {
+          "word": "jogar",
+          "start_ms": 97583,
+          "end_ms": 97943,
+          "probability": 0.9995
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 97943,
+          "end_ms": 98303,
+          "probability": 0.9961
+        },
+        {
+          "word": "jogar",
+          "start_ms": 100103,
+          "end_ms": 100663,
+          "probability": 0.8442
+        },
+        {
+          "word": "de",
+          "start_ms": 100663,
+          "end_ms": 100843,
+          "probability": 0.9238
+        },
+        {
+          "word": "IP,",
+          "start_ms": 100843,
+          "end_ms": 101123,
+          "probability": 0.335
+        },
+        {
+          "word": "presta",
+          "start_ms": 102523,
+          "end_ms": 103483,
+          "probability": 0.9741
+        },
+        {
+          "word": "atenção",
+          "start_ms": 103483,
+          "end_ms": 103843,
+          "probability": 0.9995
+        },
+        {
+          "word": "nesses",
+          "start_ms": 103843,
+          "end_ms": 104243,
+          "probability": 0.9534
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 104243,
+      "end_ms": 179953,
+      "text": "sticks aqui, ó, gente, Maria, calma lá, vamos ver aqui que esse tweet tá fazendo, cadê teleporte,",
+      "words": [
+        {
+          "word": "sticks",
+          "start_ms": 104243,
+          "end_ms": 104483,
+          "probability": 0.0038
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 104483,
+          "end_ms": 105063,
+          "probability": 0.9814
+        },
+        {
+          "word": "ó,",
+          "start_ms": 105343,
+          "end_ms": 105343,
+          "probability": 0.8647
+        },
+        {
+          "word": "gente,",
+          "start_ms": 131563,
+          "end_ms": 131843,
+          "probability": 0.2068
+        },
+        {
+          "word": "Maria,",
+          "start_ms": 131923,
+          "end_ms": 132143,
+          "probability": 0.582
+        },
+        {
+          "word": "calma",
+          "start_ms": 132323,
+          "end_ms": 132563,
+          "probability": 0.9915
+        },
+        {
+          "word": "lá,",
+          "start_ms": 132563,
+          "end_ms": 132703,
+          "probability": 0.978
+        },
+        {
+          "word": "vamos",
+          "start_ms": 175773,
+          "end_ms": 175993,
+          "probability": 0.9839
+        },
+        {
+          "word": "ver",
+          "start_ms": 175993,
+          "end_ms": 176233,
+          "probability": 0.9995
+        },
+        {
+          "word": "aqui",
+          "start_ms": 176233,
+          "end_ms": 176333,
+          "probability": 0.6533
+        },
+        {
+          "word": "que",
+          "start_ms": 176333,
+          "end_ms": 176473,
+          "probability": 0.3579
+        },
+        {
+          "word": "esse",
+          "start_ms": 176473,
+          "end_ms": 176633,
+          "probability": 0.9775
+        },
+        {
+          "word": "tweet",
+          "start_ms": 176633,
+          "end_ms": 177053,
+          "probability": 0.7568
+        },
+        {
+          "word": "tá",
+          "start_ms": 177053,
+          "end_ms": 177333,
+          "probability": 0.8525
+        },
+        {
+          "word": "fazendo,",
+          "start_ms": 177333,
+          "end_ms": 177913,
+          "probability": 0.751
+        },
+        {
+          "word": "cadê",
+          "start_ms": 178613,
+          "end_ms": 178873,
+          "probability": 0.9907
+        },
+        {
+          "word": "teleporte,",
+          "start_ms": 178873,
+          "end_ms": 179953,
+          "probability": 0.459
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 181013,
+      "end_ms": 214623,
+      "text": "teleporte, teleportar aqui, será que já tá bom, Whisper, identificar aí, cadê um negócio de",
+      "words": [
+        {
+          "word": "teleporte,",
+          "start_ms": 181013,
+          "end_ms": 181253,
+          "probability": 0.4695
+        },
+        {
+          "word": "teleportar",
+          "start_ms": 181253,
+          "end_ms": 181673,
+          "probability": 0.6133
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 181673,
+          "end_ms": 181853,
+          "probability": 0.9995
+        },
+        {
+          "word": "será",
+          "start_ms": 200203,
+          "end_ms": 200443,
+          "probability": 0.9971
+        },
+        {
+          "word": "que",
+          "start_ms": 200443,
+          "end_ms": 200583,
+          "probability": 1.0
+        },
+        {
+          "word": "já",
+          "start_ms": 200583,
+          "end_ms": 200723,
+          "probability": 1.0
+        },
+        {
+          "word": "tá",
+          "start_ms": 200723,
+          "end_ms": 200843,
+          "probability": 0.9956
+        },
+        {
+          "word": "bom,",
+          "start_ms": 200843,
+          "end_ms": 201123,
+          "probability": 0.999
+        },
+        {
+          "word": "Whisper,",
+          "start_ms": 201523,
+          "end_ms": 202023,
+          "probability": 0.5991
+        },
+        {
+          "word": "identificar",
+          "start_ms": 202683,
+          "end_ms": 203623,
+          "probability": 0.9978
+        },
+        {
+          "word": "aí,",
+          "start_ms": 203623,
+          "end_ms": 203903,
+          "probability": 0.9873
+        },
+        {
+          "word": "cadê",
+          "start_ms": 213823,
+          "end_ms": 214083,
+          "probability": 0.8752
+        },
+        {
+          "word": "um",
+          "start_ms": 214083,
+          "end_ms": 214183,
+          "probability": 0.8379
+        },
+        {
+          "word": "negócio",
+          "start_ms": 214183,
+          "end_ms": 214403,
+          "probability": 0.9995
+        },
+        {
+          "word": "de",
+          "start_ms": 214403,
+          "end_ms": 214623,
+          "probability": 0.9937
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 214623,
+      "end_ms": 246713,
+      "text": "redabilidade, aqui, acho que já tá bom, né, simular que acabou a partida, então, fechar,",
+      "words": [
+        {
+          "word": "redabilidade,",
+          "start_ms": 214623,
+          "end_ms": 215643,
+          "probability": 0.7718
+        },
+        {
+          "word": "aqui,",
+          "start_ms": 219923,
+          "end_ms": 220323,
+          "probability": 0.9561
+        },
+        {
+          "word": "acho",
+          "start_ms": 240433,
+          "end_ms": 240913,
+          "probability": 0.9966
+        },
+        {
+          "word": "que",
+          "start_ms": 240913,
+          "end_ms": 241013,
+          "probability": 1.0
+        },
+        {
+          "word": "já",
+          "start_ms": 241013,
+          "end_ms": 241153,
+          "probability": 1.0
+        },
+        {
+          "word": "tá",
+          "start_ms": 241153,
+          "end_ms": 241333,
+          "probability": 0.9995
+        },
+        {
+          "word": "bom,",
+          "start_ms": 241333,
+          "end_ms": 241613,
+          "probability": 0.9985
+        },
+        {
+          "word": "né,",
+          "start_ms": 241733,
+          "end_ms": 241793,
+          "probability": 0.9956
+        },
+        {
+          "word": "simular",
+          "start_ms": 243233,
+          "end_ms": 243793,
+          "probability": 0.9824
+        },
+        {
+          "word": "que",
+          "start_ms": 243793,
+          "end_ms": 243933,
+          "probability": 0.9995
+        },
+        {
+          "word": "acabou",
+          "start_ms": 243933,
+          "end_ms": 244273,
+          "probability": 0.999
+        },
+        {
+          "word": "a",
+          "start_ms": 244273,
+          "end_ms": 244433,
+          "probability": 0.9995
+        },
+        {
+          "word": "partida,",
+          "start_ms": 244433,
+          "end_ms": 244933,
+          "probability": 0.9949
+        },
+        {
+          "word": "então,",
+          "start_ms": 245073,
+          "end_ms": 245273,
+          "probability": 0.999
+        },
+        {
+          "word": "fechar,",
+          "start_ms": 245993,
+          "end_ms": 246713,
+          "probability": 0.9971
+        }
+      ]
+    },
+    {
+      "speaker": "montilla5k",
+      "user_id": "266966706331713537",
+      "start_ms": 246713,
+      "end_ms": 250913,
+      "text": "tá, e dá um, opa.",
+      "words": [
+        {
+          "word": "tá,",
+          "start_ms": 246713,
+          "end_ms": 246713,
+          "probability": 0.0007
+        },
+        {
+          "word": "e",
+          "start_ms": 248713,
+          "end_ms": 248933,
+          "probability": 0.9429
+        },
+        {
+          "word": "dá",
+          "start_ms": 248933,
+          "end_ms": 249233,
+          "probability": 0.9253
+        },
+        {
+          "word": "um,",
+          "start_ms": 249233,
+          "end_ms": 249673,
+          "probability": 0.9902
+        },
+        {
+          "word": "opa.",
+          "start_ms": 250533,
+          "end_ms": 250913,
+          "probability": 0.7664
+        }
+      ]
+    }
+  ]
+}
