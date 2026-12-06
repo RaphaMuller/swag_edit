@@ -1,53 +1,59 @@
-# Plano de Execução: swag_edit (League of Legends)
+# Plano de Execução e Progressão: swag_edit (MVP Audio-First)
 
-Roadmap modular construído passo a passo, com testes automatizados em cada etapa e meta de acurácia 95%+.
+Documento oficial de progressão do pipeline `swag_edit` — focado em **inteligência de áudio local + decisão contextual por Subagents** para recorte automático de partidas (15 a 30 min) com foco em retenção (regra dos 2 segundos iniciais) e progressão de cena.
 
 ---
 
-## Fase 1 — Áudio & Sincronia (Tópico 1) — [CONCLUÍDA]
+## Visão e Tese do MVP
+
+- **Custo zero de visão pesada:** Cortar partidas longas baseando-se 100% em telemetria de áudio local (`OBS` + `Discord` + `faster-whisper`), mantendo todos os arquivos originais estritamente `read-only`.
+- **Onde está o valor real (50%+ da edição):** O maior gargalo não é aplicar efeitos visuais, e sim identificar **pontos de atenção nos primeiros 2 segundos** (gancho imediato em vídeos curtos) e conectar **progressão narrativa entre cenas**.
+- **Contrato de saída do `swag_edit`:** Entregar os clipes pré-recortados sem perda (`-c copy`) acompanhados de um payload estruturado (`scene_payload.json`) pronto para consumo manual ou por um motor externo de edição (ex.: Remotion, Kdenlive ou repositório futuro).
+
+---
+
+## Fase 1 — Captura Padronizada — [CONCLUÍDA / HOMOLOGADA]
+
+- [x] Padronização de gravação no OBS (1080p60, faixas de áudio isoladas: `0:a:1` Mic do operador, `0:a:2` `LoL.exe`).
+- [x] Coleta multi-track no Discord via bot local (`.wav` individual por participante + `metadata.json` com `markers` de partida).
+
+---
+
+## Fase 2 — Base de Áudio & Sincronia (`src/audio/`) — [CONCLUÍDA / HOMOLOGADA]
 
 - [x] `src/audio/slicer.py` — Fatiamento multi-track read-only via `metadata.json` (`wavPath` e `file`).
-- [x] `src/audio/normalizer.py` — Normalização `-14 LUFS` (`TP -1.0 dBTP`), compressão suave de rage e detecção de picos/silêncios.
-- [x] `src/audio/sync.py` — Sincronização OBS (`Mic` faixa `0:a:1`) × Bot Discord via FFT cross-correlation (`scipy`).
-- [x] `src/audio/transcriber.py` — `faster-whisper` (`large-v3-turbo`, RTX 3060) sob demanda, palavra por palavra em ms + nome do falante.
-- [x] `src/audio/match_detector.py` — Divisão contínua `lobby` / `match` usando a faixa `LoL.exe` (`0:a:2`), preservando 100% das conversas.
-- [x] Validação real em vídeo do OBS + bot Discord (24 testes unitários passando).
+- [x] `src/audio/normalizer.py` — Análise de energia/picos (rage) e silêncios (`TrackEnergyReport`) + normalização `-14 LUFS` (`TP -1.0 dBTP`).
+- [x] `src/audio/sync.py` — Sincronização OBS (`Mic` `0:a:1`) × `.wav` do bot Discord via correlação cruzada FFT (`scipy`), retornando `offset_ms` e `confidence`.
+- [x] `src/audio/match_detector.py` — Divisão contínua da gravação em segmentos `lobby` e `match` usando a faixa `LoL.exe` (`0:a:2`), preservando 100% das conversas.
+- [x] `src/audio/transcriber.py` — Transcrição local por faixa via `faster-whisper` (`large-v3-turbo`, GPU CUDA), palavra por palavra em ms (`WordTimestamp`), alinhada ao timeline do OBS e mesclada por falante.
+- [x] Suíte unitária validada (`24 passed` em `tests/test_*.py`).
 
 ---
 
-## Fase 2 (Ordem Atual) — Visão Local LoL (`qwen2.5vl:7b`) (Tópicos 3 & 4) — [EM ANDAMENTO]
+## Fase 3 — Fusão Determinística de Sinais de Áudio (MVP Etapa 1) — [PENDENTE]
 
-- [x] Ollama + `qwen2.5vl:7b` validado na RTX 3060 (~2.5s–4.1s/chamada em `960x540`).
-- [x] `src/vision/client.py` + `tests/test_vision_client.py` — Extrator de keyframes (`960x540` + crop HUD 1080p) e cliente JSON Schema rígido.
-- [x] Smoke tests iniciais nos 4 cenários reais (`2026-11-24 21-45-58.mp4`): cartas, compra de item, habilidade no HUD e dano/burst.
-- [ ] **Calibração necessária (próximo passo):** enviar **mais contexto/detalhes** no prompt e **sequência com mais frames** (ex: 3–4 frames ao redor do evento) para melhorar a precisão das coordenadas (`mouse_xy` chutou centro `0.5, 0.5`; alvo de burst precisa ser mais cirúrgico no campeão específico).
-- [ ] `src/vision/detectors.py` + `tests/test_vision.py` — Empacotar os 4 detectores calibrados + benchmark de acurácia em frames rotulados.
+- [ ] Cruzamento unificado por partida (`audio_timeline.json`): combinar falas palavra por palavra (`transcriber`), picos vocais/risadas/rage e quedas de silêncio por participante (`normalizer`), sobreposição de vozes (`voice_overlap`) e curva de intensidade sonora do jogo (`LoL.exe` `0:a:2`).
+- [ ] Compressão de transcrições longas em janelas densas de eventos sonoros para leitura enxuta pelos agentes.
 
 ---
 
-## Fase 3 — Câmera & Zoom Suave (Tópico 2) — [PENDENTE]
+## Fase 4 — Curadoria Contextual em Subagents & Memória de Nicho (MVP Etapa 2) — [PENDENTE]
 
-- [ ] `src/camera/zoom.py` — Curvas suaves (easing), travas anti-*bumping* (duração/velocidade mín e máx), tradução de `[target_x, target_y, scale]` para FFmpeg / Kdenlive.
-- [ ] `tests/test_zoom.py` — Testes matemáticos de suavidade, limites de borda e render de clipe curto com alvo vindo da LLM.
-
----
-
-## Fase 4 — Especialistas & `cut_manifest.json` (Tópicos 5, 6 & 7) — [PENDENTE]
-
-- [ ] Especialista de Diálogos & Continuidade (sobre `transcript.json` + segmentos `lobby`/`match`).
-- [ ] Especialista de Memes/SFX (sobre `assets/catalog.json` com regras de intenção e cooldown).
-- [ ] Revisor Final — Consolida o quebra-cabeça sem conflitos de timing e gera o `cut_manifest.json` validado.
+- [ ] Base viva de contexto do canal/grupo (`.agents/context/`): perfil dos participantes na call, gírias internas, padrões de humor, arquétipos de jogada (ex.: *promessa confiante → falha seca*, *zika instantânea*, *escalada de build*) e anti-padrões (grito vazio sem contexto).
+- [ ] **Subagent 1 — Minerador de Sinais (Scout):** seleciona candidatos brutos combinando falas + reação coletiva + picos do `LoL.exe`.
+- [ ] **Subagent 2 — Arquiteto de Progressão:** conecta cenas dependentes em arcos narrativos (`setup` → `desenvolvimento/luta` → `payoff`) e classifica o destino (`short_standalone` vs. `longform_progression`).
+- [ ] **Subagent 3 — Crítico de Retenção (Regra dos 2s):** refina `in_ms` e `out_ms` na palavra exata do `WordTimestamp` para garantir gancho nos primeiros 2 segundos e corte limpo no clímax/risada.
+- [ ] Ciclo de calibração assistida com feedback real do operador rumo a alta taxa de acerto em decisões "virais"/viáveis.
 
 ---
 
-## Fase 5 — Render, Kdenlive & Localhost Visual — [PENDENTE]
+## Fase 5 — Recorte Lossless & Payload de Cena (MVP Etapa 3) — [PENDENTE]
 
-- [ ] Exportador `.kdenlive` (MLT XML) + render direto via FFmpeg NVENC.
-- [ ] Painel `localhost` para preview de assets/memes, aprovação de cortes e envio de escolhas no prompt.
+- [ ] Extrator FFmpeg lossless (`-c copy` com margem de keyframe controlada + timestamps exatos de trim) salvando os clipes brutos em `data/output/<sessao>/<partida>/` (originais estritamente `read-only`).
+- [ ] Contrato e serializador `scene_payload.json` contendo arcos de progressão, função narrativa de cada cena, falantes dominantes, palavras re-indexadas ao clipe (`captions_words`) e `editing_hints` prontos para o próximo passo (uso manual ou motor de edição externo).
 
 ---
 
-## Fase 6 — Golden Dataset & Calibração (Meta 95%+) — [PENDENTE]
+## Fora do Escopo Atual (Pós-MVP / Outro Motor)
 
-- [ ] Comparar o `cut_manifest.json` gerado pelo pipeline contra o vídeo editado manualmente pelo operador.
-- [ ] Ajustar prompts, thresholds e testes de regressão até atingir 95%+ nos critérios objetivos.
+- Detecção visual pesada, zoom/shake hardcoded e renderização final com overlays/memes ficam delegados ao futuro motor/repositório de edição que consumirá o `scene_payload.json`.
